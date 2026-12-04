@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+  <groupId>choreo</groupId>
+  <artifactId>ChoreoLib-commands3-java</artifactId>
+  <version>2027.0.0-alpha-3</version>
+</project>

@@ -16,26 +16,20 @@ jobs:
   build:
     runs-on: ubuntu-latest
 
-    container: wpilib/roborio-cross-ubuntu:2024-22.04
-
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
         with:
-          # Spotless `ratchetFrom 'origin/main'` needs real git history. The default
-          # shallow clone (depth 1) has no origin/main ref and would fail the build.
-          fetch-depth: 0
+          fetch-depth: 0 # spotless compares against origin/main
 
-      - name: Add safe directory for git
-        run: git config --global --add safe.directory $GITHUB_WORKSPACE
+      # WPILib 2027 needs Java 25 (the 2027 installer ships it; CI installs it here)
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 25
 
-      # Grant execute permission for gradlew
       - name: Grant execute permission for gradlew
         run: chmod +x gradlew
 
-      # Build
-      - name: Build code
-        run: ./gradlew compileJava
-
-      # - name: Test code
-        # run: ./gradlew check -d | grep -E "Test|ERROR"
-        # run: ./gradlew check
+      # Compiles, then runs the tests (src/test), which enable every opmode in simulation
+      - name: Build and test
+        run: ./gradlew build

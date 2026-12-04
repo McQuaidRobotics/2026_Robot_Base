@@ -1,41 +1,99 @@
-# 2026_Robot_Base
+# 2026_Robot_Base: 2027 branch
 
-Season independent robot base for McQuaid Robotics, extracted from the 2026 competition
-code (`2026_Rebuilt`).
+The season-independent McQuaid Robotics robot base, moved to **WPILib 2027** (SystemCore,
+Java 25). It is laid out after the Commands v3 FSM template
+(`Robot_FSM_Template-Commandv3`):
 
-## What lives here
+- **Commands v3** and **opmodes**. Each Driver Station mode lists its own opmodes.
+- A **state machine** (`superstructure/Superstructure.java`) runs every mechanism. Buttons and
+  autos only make requests.
+- **Choreo** autos (Commands v3 `AutoFactory`). Each auto is its own opmode.
+- **LimelightLib 2** for vision.
+- **CTRE Phoenix 6** swerve. The values are the 2026 first bot's.
 
-Everything that is not tied to a specific game:
+Start reading at [`Robot.java`](src/java/igknighters/Robot.java). Its header maps the project.
 
-- **Drivetrain** — CTRE swerve (`subsystems/swerve`), teleop drive commands, setpoint generation
-- **Vision** — Limelight AprilTag pose estimation (`subsystems/LimeLightVision`) and Luma object
-  detection (`subsystems/Luma`)
-- **LEDs** — `subsystems/led`
-- **Navigation** — `wayfinder` (controllers, pose estimation, setpoint generator) and `vroom`
-  (repulsor path planning)
-- **Simulation** — `sham` physics simulation
-- **Logging** — `monologue`, AdvantageKit wiring, `Telemetry`, `FieldVisualizer`
-- **Utilities** — `wpilibExt`, tunable values, pose prediction, channels
+## Opmodes
 
-## What does not live here
+Opmodes replace the 2026 `autoChooser`/`testChooser` and the `teleopInit`/`autonomousInit`
+methods. Every class in `igknighters.opmodes` marked `@Teleop`, `@Autonomous` or `@Utility`
+shows up on the Driver Station. It is created when picked, and what it sets up ends with it.
 
-Game specific superstructure mechanisms, their commands, and their paths. That means no
-shooter/intake/indexer subsystems, no scoring commands, no auto routines, and no Choreo
-trajectories. Those belong in the season repository that builds on this base.
+| Mode | Opmode | File |
+|---|---|---|
+| Teleop | Drive | `opmodes/teleop/DriveTeleop.java` |
+| Autonomous | Do Nothing | `opmodes/auto/DoNothingAuto.java` |
+| Autonomous | Example: Score, Fetch, Score (Choreo) | `opmodes/auto/ExampleChoreoAuto.java` |
+| Utility | SysId Drivetrain | `opmodes/utility/SysIdUtility.java` |
 
-## Starting a season
+**New auto:** draw the paths in Choreo on the blue side (they are mirrored on red) and save the
+project into `src/main/deploy/choreo/`. Then copy `ExampleChoreoAuto.java` and change the
+`@Autonomous` name and the trajectory names.
 
-1. Fork or branch this repository for the new season.
-2. Replace `src/main/deploy/assets/apriltag_layout.json` with the current game's AprilTag layout.
-3. Add superstructure subsystems and register them in `subsystems/Subsystems.java`.
-4. Add game specific field geometry to `constants/FieldConstants.java` and repulsor obstacles to
-   `FieldConstants.OBSTACLES.ALL_OBSTACLES`.
-5. Add auto routines against the factory from `Robot.getAutoFactory()` and register them on
-   `autoChooser`.
-6. Add driver bindings in `controllers/DriverController.bind(Subsystems)`.
+## Controls (Xbox, port 0)
 
-## Build
+| Input | Does |
+|---|---|
+| Left stick / right stick X | Drive (field-centric) / turn, with the 2026 stick curves |
+| Menu (start) | Reset which way is "forward" |
+| Right trigger (hold) | Intake |
+| Right bumper (hold) | Score, once in position |
+| View (back) | Stop trusting the Limelights / trust them again |
+
+To scale all driving speed for demos or a new driver, change **Tunables › Drive › Detune**.
+
+## The state machine
 
 ```
-./gradlew build
+IDLE      ──intake requested (no piece)──▶ INTAKING
+IDLE      ──a piece shows up─────────────▶ HOLDING
+INTAKING  ──piece is in──────────────────▶ HOLDING
+INTAKING  ──intake request ends──────────▶ IDLE
+HOLDING   ──score requested, and in place▶ SCORING
+HOLDING   ──piece fell out───────────────▶ IDLE
+SCORING   ──piece is out─────────────────▶ IDLE
 ```
+
+`Mechanism1` (goes to positions) and `Mechanism2` (spins, with a game piece sensor) are
+placeholders. Copy them for the real mechanisms. The checklist for adding a state is in
+`Superstructure.java`'s header.
+
+## Choreo is an unreleased build (for now)
+
+ChoreoLib's Commands v3 support was merged on 2026-12-02 but hasn't been released yet. The
+official vendordep is installed, and its jars come from Choreo's own CI build, committed in
+`libs/maven/`. When Choreo publishes the release, delete `libs/` and the `exclusiveContent`
+block in `build.gradle`. Details are in [`libs/README.md`](libs/README.md).
+
+## Build, test, simulate
+
+```
+./gradlew build        # compile, format (spotless), and run the tests
+./gradlew simulateJava # simulator GUI
+```
+
+`src/test/java/igknighters/OpModeSmokeTest.java` starts the whole robot in simulation and
+enables every opmode. The example auto must score its preload. CI runs it on every PR.
+
+## Not carried over from 2026 (still on `main` and `avoidance`)
+
+These were written against the 2026 `edu.wpi.first` API and need porting before they can come
+back:
+
+- `wayfinder`, `vroom`, `Repulsor`: path planning and avoidance (the `avoidance` branch)
+- `sham`: physics sim. Replaced by CTRE's built-in swerve sim and `simulation/SuperstructureSim`
+- `monologue`, AdvantageKit, `Log`, `Telemetry`, `FieldVisualizer`: replaced by `RobotLog`,
+  `SwerveTelemetry` and WPILib 2027 Telemetry
+- `Luma` object detection (photonlib has no 2027 build in use here)
+- LEDs
+- Second-bot and demo-bot swerve constants (serial-number switching). Only the first bot's
+  values are in `TunerConstants`.
+
+## Before running on a real robot
+
+- Regenerate `generated/TunerConstants.java` with Tuner X for the 2027 drivetrain.
+- Search for `TODO`. Every placeholder (mechanism IDs, gains, positions, field size) is marked.
+- Limelights: the names are in `Constants.Vision.CAMERAS`. The mounting poses come from each
+  camera's web page, as in 2026.
+- Check that vision timestamps line up. Phoenix 2027 dropped `fpgaToCurrentTime`, so they are
+  passed to `addVisionMeasurement` as is.

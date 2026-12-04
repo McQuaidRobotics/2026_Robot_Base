@@ -1,353 +1,136 @@
-// Copyright (c) FIRST and other WPILib contributors.
-// Open Source Software; you can modify and/or share it under the terms of
-// the WPILib BSD license file in the root directory of this project.
-
 package igknighters;
 
-import choreo.auto.AutoChooser;
-import choreo.auto.AutoFactory;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.util.Units;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.DriverStation.Alliance;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.CommandScheduler;
-import edu.wpi.first.wpilibj2.command.button.RobotModeTriggers;
-import igknighters.commands.teleop.TeleopSwerveWithDetune;
-import igknighters.constants.DrivingSharedState;
-import igknighters.constants.FirstBotConsts;
-import igknighters.constants.RobotConsts;
-import igknighters.constants.RobotIdentity;
-import igknighters.constants.SecondBotConsts;
-import igknighters.controllers.DriverController;
-import igknighters.subsystems.LimeLightVision.LimeLightVision;
-import igknighters.subsystems.Luma.Luma;
-import igknighters.subsystems.Subsystems;
-import igknighters.subsystems.led.Led;
-import igknighters.subsystems.swerve.Swerve;
-import igknighters.util.RobotPosePredError;
-import igknighters.util.RobotPosePredictor;
-import igknighters.util.TunableValues;
-import igknighters.util.TunableValues.TunableDouble;
-import igknighters.util.log.Log;
-import java.net.InetAddress;
-import java.net.UnknownHostException;
-import java.util.Optional;
-import java.util.function.Supplier;
-import org.littletonrobotics.junction.LoggedRobot;
-import org.littletonrobotics.junction.Logger;
-import org.littletonrobotics.junction.networktables.NT4Publisher;
-import org.littletonrobotics.junction.wpilog.WPILOGWriter;
+import static org.wpilib.units.Units.*;
+
+import choreo.commands3.AutoFactory;
+import com.ctre.phoenix6.swerve.SwerveRequest;
+import igknighters.generated.TunerConstants;
+import igknighters.simulation.SuperstructureSim;
+import igknighters.subsystems.CommandSwerveDrivetrain;
+import igknighters.subsystems.Vision;
+import igknighters.superstructure.Superstructure;
+import org.wpilib.command3.Scheduler;
+import org.wpilib.command3.button.CommandXboxController;
+import org.wpilib.command3.button.RobotModeTriggers;
+import org.wpilib.framework.OpModeRobot;
 
 /**
- * Robot base entry point.
+ * The robot: the hardware and helpers that every opmode shares. Start reading the project here.
  *
- * <p>This wires up the season independent robot: drivetrain, vision, LEDs, logging, pose estimation
- * and the auto/teleop lifecycle. It deliberately contains no game specific superstructure
- * mechanisms, commands or paths. A season repository adds those on top.
+ * <h2>Map of the project</h2>
+ *
+ * <pre>
+ *   Robot.java              (this file) builds everything once, runs the scheduler every loop
+ *   Constants.java          CAN IDs, ports, camera names: the wiring sheet
+ *   RobotLog.java           logging: starts the log files, logs robot-wide numbers
+ *   SwerveTelemetry.java    logging for the drivetrain
+ *
+ *   generated/              TunerConstants.java, written by Tuner X. Regenerate, don't edit.
+ *   subsystems/             one file per mechanism: its motor, its readings, its commands
+ *       CommandSwerveDrivetrain   the swerve drive (CTRE), including Choreo trajectory following
+ *       Mechanism1                TEMPLATE: goes to positions (arm, elevator, wrist)
+ *       Mechanism2                TEMPLATE: spins (intake, rollers), with a game piece sensor
+ *       Vision                    the Limelights (LimelightLib 2)
+ *   superstructure/         Superstructure.java: the state machine that runs the mechanisms together
+ *   simulation/             pretend physics, only used on a laptop
+ *   util/                   Requests.java: the "ask, don't do" command that buttons and autos use
+ *   opmodes/                what shows up in the Driver Station's opmode list
+ *       teleop/DriveTeleop        the driver's controls
+ *       auto/...                  one file per autonomous routine (Choreo)
+ *       utility/SysIdUtility      drivetrain characterization
+ * </pre>
+ *
+ * <h2>Who is allowed to do what</h2>
+ *
+ * <pre>
+ *   opmodes  ──ask──▶  Superstructure (requests)  ──commands──▶  mechanisms  ──▶  motors
+ *   opmodes  ──commands──▶  drivetrain (driving, or Choreo trajectories)
+ * </pre>
+ *
+ * Opmodes never touch a motor, and mechanisms never look at a controller. That is what lets teleop,
+ * auto and the simulator all run the exact same mechanism code.
+ *
+ * <h2>Opmodes</h2>
+ *
+ * Every class in {@code igknighters.opmodes} marked {@code @Teleop}, {@code @Autonomous} or
+ * {@code @Utility} is found automatically and listed on the Driver Station. One is created when
+ * it's picked, and the buttons and commands it sets up only work while it's picked. Anything set up
+ * here, in the Robot constructor, applies all the time.
  */
-public class Robot extends LoggedRobot {
+public class Robot extends OpModeRobot {
+    /** Top driving speed, in meters per second */
+    public final double maxSpeed = TunerConstants.kSpeedAt12Volts.in(MetersPerSecond);
 
-    private Command m_autonomousCommand;
+    /** Top turning speed (3 rotations per second, as in 2026), in radians per second */
+    public final double maxAngularRate = RotationsPerSecond.of(3).in(RadiansPerSecond);
 
-    public static RobotConsts consts;
-    private AutoFactory autoFactory;
-    public final AutoChooser autoChooser = new AutoChooser();
-    public final AutoChooser testChooser = new AutoChooser();
-    private final CommandScheduler scheduler = CommandScheduler.getInstance();
-    public static RobotPosePredictor pose_pred;
-    public static RobotPosePredError pose_pred_error = new RobotPosePredError();
+    /* ---- Controllers ---- */
+    public final CommandXboxController controller =
+            new CommandXboxController(Constants.Controllers.DRIVER_PORT);
 
-    private final DriverController driverController = new DriverController(0);
+    /* ---- Hardware ---- */
+    public final CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
 
-    public final Subsystems subsystems;
-
-    private final boolean kUseLimelight = true;
-
-    private Telemetry logger;
-    TunableDouble detune = TunableValues.getDouble("Tunables/Detune", 1.0);
-    TunableDouble targetingP = TunableValues.getDouble("Tunables/TargetingP", 0.07);
-    TunableDouble targetingI = TunableValues.getDouble("Tunables/TargetingI", 0.00);
-    TunableDouble targetingD = TunableValues.getDouble("Tunables/TargetingD", 0.00);
-
-    public void setUpCommandLogging() {
-        if (!Robot.consts.disableAllLogs()) {
-            scheduler.onCommandInitialize(
-                    command ->
-                            Log.log(
-                                    "Commands/Tracking/" + command.getName() + "/ Command Running",
-                                    "TRUE"));
-
-            scheduler.onCommandInitialize(
-                    command ->
-                            Log.log(
-                                    "Commands/Tracking/"
-                                            + command.getName()
-                                            + "/ Command Interrupted",
-                                    "FALSE"));
-
-            scheduler.onCommandInterrupt(
-                    command ->
-                            Log.log(
-                                    "Commands/Tracking/"
-                                            + command.getName()
-                                            + "/ Command Interrupted",
-                                    "TRUE"));
-            scheduler.onCommandFinish(
-                    command ->
-                            Log.log(
-                                    "Commands/Tracking/" + command.getName() + "/ Command Running",
-                                    "FALSE"));
-            scheduler.onCommandFinish(
-                    command ->
-                            Log.log(
-                                    "Commands/Tracking/"
-                                            + command.getName()
-                                            + "/ Command Interrupted",
-                                    "FALSE"));
-        }
-    }
-
-    public void publishCommandsAndSubystems(Subsystems subsystems) {
-        SmartDashboard.putData(CommandScheduler.getInstance());
-        for (var subsystem : subsystems.lockedResources) {
-            SmartDashboard.putData("SubsystemCommands/" + subsystem.getName(), subsystem);
-        }
-    }
-
-    public void setUpRobotConsts() {
-
-        // THE IDS WILL BE WRONG SINCE SN IS WRONG WILL DEFAULT TO SECOND BOT
-        if (RobotIdentity.isFirstBot()) {
-            consts = new FirstBotConsts();
-        } else if (RobotIdentity.isSecondBot()) {
-            consts = new SecondBotConsts();
-        } else if (Robot.isReal()) {
-            throw new IllegalStateException(
-                    "Unknown robot identity ENSURE SERIAL NUMBERS MATCH"); // only problem irl
-        } else {
-            consts = new FirstBotConsts(); // in sim with unknown sn we should pick something
-        }
-    }
+    /** Every mechanism except the drivetrain, run by a state machine */
+    public final Superstructure superstructure = new Superstructure();
 
     /**
-     * Creates the auto factory and publishes the (empty) auto choosers.
-     *
-     * <p>The robot base ships no routines because auto paths are game specific. Register them in a
-     * season repository with autoChooser.addRoutine(...).
+     * The Limelights. Feeds the drivetrain's position estimate on its own; opmodes can only switch
+     * it off.
      */
-    public void setUpAutos(Subsystems subsystems) {
-        autoFactory = subsystems.swerve.createAutoFactory();
+    public final Vision vision = new Vision(drivetrain);
 
-        SmartDashboard.putData("AUTO CHOOSER", autoChooser);
-        SmartDashboard.putData("TEST CHOOSER", testChooser);
-    }
+    /**
+     * Choreo. Autos build their trajectories from this (see {@code opmodes/auto}). Paths are drawn
+     * for the BLUE alliance in the Choreo app; with flipping on they're mirrored on red. Trajectory
+     * files go in src/main/deploy/choreo/.
+     */
+    public final AutoFactory autoFactory =
+            new AutoFactory(
+                    () -> drivetrain.getState().Pose,
+                    drivetrain::resetPose,
+                    drivetrain::followTrajectory,
+                    true,
+                    drivetrain);
 
-    /** Exposes the auto factory so a season repository can build routines against it. */
-    public AutoFactory getAutoFactory() {
-        return autoFactory;
-    }
-
-    public void setUpSwerve(Subsystems subsystems) {
-        subsystems.swerve.setDefaultCommand(
-                new TeleopSwerveWithDetune(subsystems.swerve, driverController, 1.0));
-
-        logger = new Telemetry(subsystems.swerve.getMaxSpeedMetersPerSecond(), subsystems);
-        subsystems.swerve.registerTelemetry(logger::telemeterize);
-    }
-
-    public void setUpAdvantageScope() {
-
-        // Record metadata
-        Logger.recordMetadata("ProjectName", BuildConstants.MAVEN_NAME);
-        Logger.recordMetadata("BuildDate", BuildConstants.BUILD_DATE);
-        Logger.recordMetadata("GitSHA", BuildConstants.GIT_SHA);
-        Logger.recordMetadata("GitDate", BuildConstants.GIT_DATE);
-        Logger.recordMetadata("GitBranch", BuildConstants.GIT_BRANCH);
-        Logger.recordMetadata(
-                "GitDirty",
-                switch (BuildConstants.DIRTY) {
-                    case 0 -> "All changes committed";
-                    case 1 -> "Uncommitted changes";
-                    default -> "Unknown";
-                });
-        try {
-            Logger.recordMetadata(
-                    "Hostname",
-                    InetAddress.getLocalHost().getHostName().replaceAll("\\.local$", ""));
-        } catch (UnknownHostException e) {
-            Logger.recordMetadata("Hostname", "Unknown");
-        }
-        Logger.recordMetadata(
-                "Platform",
-                "%s %s (%s)"
-                        .formatted(
-                                System.getProperty("os.name").replace(" ", ""),
-                                System.getProperty("os.version"),
-                                System.getProperty("os.arch")));
-        if (Robot.isReal()) {
-            Logger.addDataReceiver(new WPILOGWriter());
-            Logger.addDataReceiver(new NT4Publisher());
-        } else {
-            Logger.addDataReceiver(new NT4Publisher());
-        }
-
-        // Set timing mode
-        setUseTiming(true);
-
-        // Start AdvantageKit logger
-        Logger.start();
-    }
+    private final Scheduler scheduler = Scheduler.getDefault();
 
     public Robot() {
-        this(false);
-    }
+        // LOGGING: start the log files
+        RobotLog.start();
 
-    public Robot(boolean isSwerveDisabled) {
-        setUpRobotConsts();
-        setUpAdvantageScope();
-        setUpCommandLogging();
-        subsystems =
-                new Subsystems(
-                        new Swerve(isSwerveDisabled),
-                        new LimeLightVision(),
-                        new Led(90, 2),
-                        new Luma(true, "object-detection"));
-        setUpSwerve(subsystems);
-        pose_pred = new RobotPosePredictor(subsystems.swerve);
-        publishCommandsAndSubystems(subsystems);
-        setUpAutos(subsystems);
-        bindDriverController();
-    }
+        // LOGGING: the drivetrain hands its state to SwerveTelemetry every odometry update
+        final var swerveTelemetry = new SwerveTelemetry(drivetrain.getKinematics());
+        drivetrain.registerTelemetry(swerveTelemetry::telemeterize);
 
-    public Supplier<Pose2d> poseSupplier() {
-        return () -> subsystems.swerve.getState().Pose;
+        // While disabled, let the drive motors go to their neutral mode, whichever opmode is picked
+        final var idle = new SwerveRequest.Idle();
+        RobotModeTriggers.disabled()
+                .whileTrue(drivetrain.applyRequest("Drivetrain.DisabledIdle", () -> idle));
+
+        // Run Choreo's code once while disabled, so the first real trajectory doesn't stall on
+        // loading
+        scheduler.schedule(autoFactory.warmupCmd());
+
+        /*
+         * SIMULATION: on a laptop, put pretend physics behind the mechanisms' motors. The
+         * drivetrain simulates itself (see CommandSwerveDrivetrain.startSimThread).
+         */
+        if (isSimulation()) {
+            final var sim = new SuperstructureSim(superstructure);
+            sim.preload(); // start with a game piece, like a match. Remove to start empty.
+        }
     }
 
     @Override
     public void robotPeriodic() {
-        CommandScheduler.getInstance().run();
-        pose_pred.setVelocitiesAndPose();
-        pose_pred_error.logPose(subsystems.swerve.getState().Pose);
+        final long loopStart = System.nanoTime();
 
-        if (kUseLimelight) {
-            var driveState = subsystems.swerve.getState();
-            double headingDeg = driveState.Pose.getRotation().getDegrees();
-            double omegaRps = Units.radiansToRotations(driveState.Speeds.omegaRadiansPerSecond);
-            Pose2d currentPose =
-                    subsystems.vision.getRobotPoseFromVision(headingDeg, omegaRps, 0, 0, 0, 0);
+        // Reads the buttons, runs each scheduled command for one step, and every registered
+        // periodic
+        scheduler.run();
 
-            if (currentPose != null) {
-                subsystems.swerve.addVisionMeasurement(
-                        currentPose,
-                        subsystems.vision
-                                .getLastTimeStamp()); // trusts vision rotation less. Needs tuning
-                // increase the std devs to trust vision less
-                if (!Robot.consts.limelightVision().disableVisionLogs()) {
-                    Log.log("ROBOT/Subsystems/Vision/Null Pose", false);
-                }
-            } else {
-                if (!Robot.consts.limelightVision().disableVisionLogs()) {
-                    Log.log("ROBOT/Subsystems/Vision/Null Pose", true);
-                }
-            }
-        }
-    }
-
-    public void bindDriverController() {
-        driverController.bind(subsystems);
-    }
-
-    @Override
-    public void disabledInit() {
-        CommandScheduler.getInstance().cancelAll();
-        CommandScheduler.getInstance().clearComposedCommands();
-        subsystems.swerve.setDefaultCommand(
-                new TeleopSwerveWithDetune(subsystems.swerve, driverController, detune.value()));
-        DrivingSharedState.getInstance().setDetune(detune.value());
-        DrivingSharedState.getInstance().setKP(targetingP.value());
-        DrivingSharedState.getInstance().setKI(targetingI.value());
-        DrivingSharedState.getInstance().setKD(targetingD.value());
-        subsystems.vision.disableCameras();
-
-        bindDriverController();
-    }
-
-    @Override
-    public void disabledPeriodic() {}
-
-    @Override
-    public void disabledExit() {
-        subsystems.vision.enableCameras(0);
-    }
-
-    @Override
-    public void autonomousInit() {
-        subsystems.vision.enableCameras(0);
-        Command autoCommand = autoChooser.selectedCommand();
-        m_autonomousCommand = autoCommand;
-        if (autoCommand != null) {
-            scheduler.schedule(autoCommand);
-        }
-    }
-
-    @Override
-    public void autonomousPeriodic() {}
-
-    @Override
-    public void autonomousExit() {
-        subsystems.swerve.clearActiveTrajectory();
-        scheduler.cancelAll();
-    }
-
-    @Override
-    public void teleopInit() {
-        subsystems.vision.enableCameras(0);
-        subsystems.swerve.clearActiveTrajectory();
-        scheduler.cancelAll();
-        if (m_autonomousCommand != null) {
-            m_autonomousCommand.cancel();
-        }
-    }
-
-    @Override
-    public void teleopPeriodic() {}
-
-    @Override
-    public void teleopExit() {}
-
-    @Override
-    public void testInit() {
-        CommandScheduler.getInstance().cancelAll();
-        Command autoCommand = testChooser.selectedCommand();
-        if (autoCommand != null) {
-            scheduler.schedule(autoCommand);
-        }
-    }
-
-    @Override
-    public void testPeriodic() {}
-
-    @Override
-    public void testExit() {}
-
-    public static boolean isRobotTest() {
-        return RobotModeTriggers.test().getAsBoolean();
-    }
-
-    public static boolean isBlue() {
-        Optional<Alliance> ally = DriverStation.getAlliance();
-
-        if (ally.isPresent()) {
-            return ally.get() == Alliance.Blue;
-        } else {
-            // Default to blue if alliance is unknown (e.g., in simulation without alliance set)
-            // Log this so we know why things might be going to the blue side.
-            if (!Robot.consts.disableAllLogs()) {
-                Log.log("ROBOT/System/AllianceUnknown", true);
-            }
-            return true;
-        }
+        // LOGGING: robot-wide numbers, last, so the loop time covers the whole loop
+        RobotLog.periodic((System.nanoTime() - loopStart) / 1e6);
     }
 }

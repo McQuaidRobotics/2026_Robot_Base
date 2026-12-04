@@ -72,8 +72,12 @@ block in `build.gradle`. Details are in [`libs/README.md`](libs/README.md).
 ./gradlew simulateJava # simulator GUI
 ```
 
+In the simulator, **pick an alliance station before enabling an auto**. Choreo won't start a
+routine while the alliance is unknown (it needs it to mirror the paths), and only raises an alert.
+
 `src/test/java/igknighters/OpModeSmokeTest.java` starts the whole robot in simulation and
-enables every opmode. The example auto must score its preload. CI runs it on every PR.
+enables every opmode. The example auto must score its preload, and a short test path must end
+where it should. CI runs it on every PR.
 
 ## Not carried over from 2026 (still on `main` and `avoidance`)
 
@@ -86,6 +90,7 @@ back:
   `SwerveTelemetry` and WPILib 2027 Telemetry
 - `Luma` object detection (photonlib has no 2027 build in use here)
 - LEDs
+- VisualVM/JMX profiling flags in `build.gradle` (the 2026 version used the roboRIO address)
 - Second-bot and demo-bot swerve constants (serial-number switching). Only the first bot's
   values are in `TunerConstants`.
 

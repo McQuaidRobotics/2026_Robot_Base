@@ -2,6 +2,8 @@ package igknighters;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import choreo.trajectory.SwerveSample;
+import choreo.trajectory.Trajectory;
 import igknighters.superstructure.Superstructure.State;
 import java.util.EnumSet;
 import java.util.List;
@@ -9,15 +11,22 @@ import java.util.Map;
 import java.util.TreeMap;
 import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
+import org.wpilib.command3.Command;
+import org.wpilib.command3.Scheduler;
 import org.wpilib.hardware.hal.AllianceStationID;
 import org.wpilib.hardware.hal.HAL;
 import org.wpilib.hardware.hal.OpModeOption;
+import org.wpilib.hardware.hal.RobotMode;
+import org.wpilib.opmode.OpMode;
 import org.wpilib.simulation.DriverStationSim;
 import org.wpilib.simulation.SimHooks;
 
 /**
  * Starts the whole robot in simulation, then picks and enables every opmode the Driver Station
  * would list, for a few seconds each. Fails if one is missing or anything throws.
+ *
+ * <p>Also follows a short made-up Choreo path, so the drivetrain's trajectory follower really runs
+ * (the example auto's paths don't exist until someone draws them).
  *
  * <p>The libraries here are all 2027 alphas (Choreo's from an unreleased build), so this is the
  * check that they still work together at runtime, not only at compile time.
@@ -30,6 +39,45 @@ class OpModeSmokeTest {
 
         final AtomicReference<Throwable> crash = new AtomicReference<>();
         final Robot robot = new Robot();
+
+        // 1 m straight along +x in 1 s, from (2, 4): speed up to 2 m/s, then slow down
+        final double[] noForce = new double[4];
+        final var path =
+                new Trajectory<SwerveSample>(
+                        "TestStraight",
+                        List.of(
+                                new SwerveSample(
+                                        0.0, 2.0, 4.0, 0, 0.0, 0, 0, 0, 0, 0, noForce, noForce),
+                                new SwerveSample(
+                                        0.5, 2.5, 4.0, 0, 2.0, 0, 0, 0, 0, 0, noForce, noForce),
+                                new SwerveSample(
+                                        1.0, 3.0, 4.0, 0, 0.0, 0, 0, 0, 0, 0, noForce, noForce)),
+                        List.of(),
+                        List.of());
+        robot.addOpMode(
+                RobotMode.AUTONOMOUS,
+                "Test: Follow",
+                () ->
+                        new OpMode() {
+                            @Override
+                            public void start() {
+                                Scheduler.getDefault()
+                                        .schedule(
+                                                Command.noRequirements(
+                                                                co -> {
+                                                                    co.await(
+                                                                            robot.autoFactory
+                                                                                    .resetOdometry(
+                                                                                            path));
+                                                                    co.await(
+                                                                            robot.autoFactory
+                                                                                    .trajectoryCmd(
+                                                                                            path));
+                                                                })
+                                                        .named("Test.Follow"));
+                            }
+                        });
+        robot.publishOpModes();
         final Thread loop = new Thread(robot::startCompetition, "robot");
         loop.setUncaughtExceptionHandler((t, e) -> crash.set(e));
         loop.setDaemon(true);
@@ -47,7 +95,8 @@ class OpModeSmokeTest {
                                         "Drive",
                                         "Do Nothing",
                                         "Example: Score, Fetch, Score",
-                                        "SysId Drivetrain")),
+                                        "SysId Drivetrain",
+                                        "Test: Follow")),
                 opModes.toString());
 
         DriverStationSim.setDsAttached(true);
@@ -66,6 +115,12 @@ class OpModeSmokeTest {
             for (int i = 0; i < 40; i++) { // enabled for 4 s
                 SimHooks.stepTiming(0.1);
                 seen.add(robot.superstructure.getState());
+            }
+            if (opMode.getKey().equals("Test: Follow")) {
+                // The path ends at (3, 4); the follower has had 3 s more than it needs
+                final var end = robot.drivetrain.getState().Pose;
+                assertEquals(3.0, end.getX(), 0.25, "ended at " + end);
+                assertEquals(4.0, end.getY(), 0.25, "ended at " + end);
             }
             if (opMode.getKey().startsWith("Example")) {
                 // The sim starts with a preload, and the auto's first step scores it

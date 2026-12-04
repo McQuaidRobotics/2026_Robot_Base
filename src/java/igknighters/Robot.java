@@ -108,6 +108,15 @@ public class Robot extends OpModeRobot {
         RobotModeTriggers.disabled()
                 .whileTrue(drivetrain.applyRequest("Drivetrain.DisabledIdle", () -> idle));
 
+        /*
+         * When nothing else is driving, hold still. Without this, the last request stays applied:
+         * a Choreo path ends by sending its final sample once, and the robot would keep creeping
+         * at that sample's correction speed for the rest of auto. A default set inside an opmode
+         * (DriveTeleop's stick driving) replaces this only while that opmode runs.
+         */
+        final var stop = new SwerveRequest.ApplyRobotVelocity(); // zero velocity
+        drivetrain.setDefaultCommand(drivetrain.applyRequest("Drivetrain.Stop", () -> stop));
+
         // Run Choreo's code once while disabled, so the first real trajectory doesn't stall on
         // loading
         scheduler.schedule(autoFactory.warmupCmd());

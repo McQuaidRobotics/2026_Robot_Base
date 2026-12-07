@@ -1,7 +1,7 @@
 package igknighters;
 
 import com.ctre.phoenix6.SignalLogger;
-import igknighters.subsystems.Drivetrain;
+import igknighters.subsystems.drivetrain.Drivetrain;
 import org.wpilib.command3.Scheduler;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.kinematics.ChassisVelocities;

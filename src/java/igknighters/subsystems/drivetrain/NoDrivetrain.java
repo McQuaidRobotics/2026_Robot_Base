@@ -1,4 +1,4 @@
-package igknighters.subsystems;
+package igknighters.subsystems.drivetrain;
 
 import choreo.trajectory.SwerveSample;
 import com.ctre.phoenix6.Utils;

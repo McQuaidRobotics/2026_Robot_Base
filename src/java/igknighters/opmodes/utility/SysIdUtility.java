@@ -1,7 +1,7 @@
 package igknighters.opmodes.utility;
 
 import igknighters.Robot;
-import igknighters.subsystems.Drivetrain;
+import igknighters.subsystems.drivetrain.Drivetrain;
 import org.wpilib.command3.button.CommandXboxController;
 import org.wpilib.command3.sysid.SysIdRoutine.Direction;
 import org.wpilib.opmode.OpMode;

@@ -4,7 +4,7 @@ import static org.wpilib.units.Units.*;
 
 import com.ctre.phoenix6.Utils;
 import com.ctre.phoenix6.sim.TalonFXSimState;
-import igknighters.subsystems.Mechanism1;
+import igknighters.subsystems.mechanism1.Mechanism1;
 import igknighters.superstructure.Superstructure;
 import org.wpilib.command3.Scheduler;
 import org.wpilib.math.system.DCMotor;

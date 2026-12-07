@@ -104,7 +104,7 @@ speeds. `src/test/java/igknighters/util/PosePredictorTest.java` checks each of t
 
 ## LEDs
 
-One strip on one Smart I/O port, split in two halves (`subsystems/Leds.java`). Each half is its
+One strip on one Smart I/O port, split in two halves (`subsystems/leds/Leds.java`). Each half is its
 own Commands v3 mechanism, so each follows its own state, and a flash on one never touches the
 other. What they show is set up in `Robot.setUpLeds()`, and works while disabled too.
 

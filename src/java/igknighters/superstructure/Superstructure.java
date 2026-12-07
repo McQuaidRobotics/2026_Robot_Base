@@ -4,8 +4,8 @@ import static org.wpilib.units.Units.*;
 
 import igknighters.Constants;
 import igknighters.RobotLog;
-import igknighters.subsystems.Mechanism1;
-import igknighters.subsystems.Mechanism2;
+import igknighters.subsystems.mechanism1.Mechanism1;
+import igknighters.subsystems.mechanism2.Mechanism2;
 import igknighters.util.Requests;
 import org.littletonrobotics.junction.mechanism.LoggedMechanism2d;
 import org.littletonrobotics.junction.mechanism.LoggedMechanismLigament2d;

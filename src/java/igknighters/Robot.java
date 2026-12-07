@@ -7,10 +7,10 @@ import com.ctre.phoenix6.Utils;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 import igknighters.generated.TunerConstants;
 import igknighters.simulation.SuperstructureSim;
-import igknighters.subsystems.Drivetrain;
-import igknighters.subsystems.Leds;
-import igknighters.subsystems.NoDrivetrain;
-import igknighters.subsystems.Vision;
+import igknighters.subsystems.drivetrain.Drivetrain;
+import igknighters.subsystems.drivetrain.NoDrivetrain;
+import igknighters.subsystems.leds.Leds;
+import igknighters.subsystems.vision.Vision;
 import igknighters.superstructure.Superstructure;
 import igknighters.util.PosePredictor;
 import org.littletonrobotics.junction.LoggedOpModeRobot;
@@ -38,14 +38,14 @@ import org.wpilib.util.Color;
  *   SwerveTelemetry.java    logging for the drivetrain
  *
  *   generated/              TunerConstants.java, written by Tuner X. Regenerate, don't edit.
- *   subsystems/             one file per mechanism: its motor, its readings, its commands
- *       Drivetrain                what the code may ask of the drivetrain; two versions:
- *       CommandSwerveDrivetrain   the swerve drive (CTRE), including Choreo trajectory following
- *       NoDrivetrain              stand-in while the swerve is turned off (Constants.HARDWARE)
- *       Mechanism1                TEMPLATE: goes to positions (arm, elevator, wrist)
- *       Mechanism2                TEMPLATE: spins (intake, rollers), with a game piece sensor
- *       Vision                    the Limelights (LimelightLib 2)
- *       Leds                      the LED strip: top half vision, bottom half superstructure
+ *   subsystems/             one folder per subsystem: its hardware, its readings, its commands
+ *       drivetrain/               Drivetrain: what the code may ask of the drivetrain, two versions:
+ *                                   CommandSwerveDrivetrain  the swerve (CTRE), Choreo following
+ *                                   NoDrivetrain             stand-in while it's turned off
+ *       mechanism1/               TEMPLATE: goes to positions (arm, elevator, wrist)
+ *       mechanism2/               TEMPLATE: spins (intake, rollers), with a game piece sensor
+ *       vision/                   the Limelights (LimelightLib 2)
+ *       leds/                     the LED strip: top half vision, bottom half superstructure
  *   superstructure/         Superstructure.java: the state machine that runs the mechanisms together
  *   simulation/             pretend physics, only used on a laptop
  *   util/                   Requests.java: the "ask, don't do" command that buttons and autos use

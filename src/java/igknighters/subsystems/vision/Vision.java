@@ -1,4 +1,4 @@
-package igknighters.subsystems;
+package igknighters.subsystems.vision;
 
 import com.limelightvision.IMUMode;
 import com.limelightvision.Limelight;
@@ -7,6 +7,7 @@ import com.limelightvision.PoseEstimateConfig;
 import com.limelightvision.PoseEstimateType;
 import igknighters.Constants;
 import igknighters.RobotLog;
+import igknighters.subsystems.drivetrain.Drivetrain;
 import igknighters.util.Requests;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Scheduler;

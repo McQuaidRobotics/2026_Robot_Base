@@ -1,4 +1,4 @@
-package igknighters.subsystems;
+package igknighters.subsystems.mechanism2;
 
 import static org.wpilib.units.Units.*;
 
@@ -9,6 +9,7 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 import igknighters.Constants;
 import igknighters.RobotLog;
+import igknighters.subsystems.mechanism1.Mechanism1;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
 import org.wpilib.command3.Scheduler;

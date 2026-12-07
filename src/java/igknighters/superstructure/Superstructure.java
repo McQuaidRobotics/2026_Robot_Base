@@ -2,6 +2,7 @@ package igknighters.superstructure;
 
 import static org.wpilib.units.Units.*;
 
+import igknighters.Constants;
 import igknighters.RobotLog;
 import igknighters.subsystems.Mechanism1;
 import igknighters.subsystems.Mechanism2;
@@ -58,6 +59,16 @@ import org.wpilib.util.Color8Bit;
  *   <li>Try it in the simulator before the robot.
  * </ol>
  *
+ * <h2>Adding a mechanism</h2>
+ *
+ * <ol>
+ *   <li>Copy {@code Mechanism1} (positions) or {@code Mechanism2} (spins), keeping its "turned off"
+ *       handling: a null motor, guarded writes, readings that report instant success.
+ *   <li>Its IDs in {@code Constants}, and a switch for it in {@code Constants.Hardware}.
+ *   <li>A field here, created in the constructor from that switch, and a line in every state.
+ *   <li>Its physics in {@code SuperstructureSim}.
+ * </ol>
+ *
  * <h2>Rules between mechanisms</h2>
  *
  * When two mechanisms can collide, the rule goes here, not in either mechanism: wrap the targets in
@@ -74,8 +85,8 @@ public class Superstructure {
     }
 
     /* The mechanisms. TODO: rename with the real robot; add more here as they're built. */
-    public final Mechanism1 mechanism1 = new Mechanism1();
-    public final Mechanism2 mechanism2 = new Mechanism2();
+    public final Mechanism1 mechanism1;
+    public final Mechanism2 mechanism2;
 
     private State state = State.IDLE;
 
@@ -85,7 +96,13 @@ public class Superstructure {
 
     private final RobotLog.Table table = RobotLog.table("Superstructure");
 
-    public Superstructure() {
+    /**
+     * @param hardware which mechanisms are plugged in ({@code Constants.HARDWARE})
+     */
+    public Superstructure(Constants.Hardware hardware) {
+        mechanism1 = new Mechanism1(hardware.mechanism1());
+        mechanism2 = new Mechanism2(hardware.mechanism2());
+
         // This class isn't a Mechanism (it has no motor of its own), so it registers its own
         // periodic for logging, the same way the mechanisms do.
         Scheduler.getDefault().addPeriodic(this::periodic);

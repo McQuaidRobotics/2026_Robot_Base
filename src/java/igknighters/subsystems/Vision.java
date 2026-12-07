@@ -133,7 +133,7 @@ public class Vision {
     private record Camera(String name, Limelight limelight, RobotLog.Table table) {}
 
     private final Camera[] cameras;
-    private final CommandSwerveDrivetrain drivetrain;
+    private final Drivetrain drivetrain;
     private final RobotLog.Table table = RobotLog.table("Vision");
 
     /** Shows on the dashboard (and in the log) while any camera isn't answering, and names which */
@@ -143,7 +143,7 @@ public class Vision {
     /** False while something has asked us not to believe the cameras (see {@link #ignore()}) */
     private boolean trusted = true;
 
-    public Vision(CommandSwerveDrivetrain drivetrain) {
+    public Vision(Drivetrain drivetrain) {
         this.drivetrain = drivetrain;
 
         final var names = Constants.Vision.CAMERAS;

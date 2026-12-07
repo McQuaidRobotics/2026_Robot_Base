@@ -1,7 +1,7 @@
 package igknighters.opmodes.utility;
 
 import igknighters.Robot;
-import igknighters.subsystems.CommandSwerveDrivetrain;
+import igknighters.subsystems.Drivetrain;
 import org.wpilib.command3.button.CommandXboxController;
 import org.wpilib.command3.sysid.SysIdRoutine.Direction;
 import org.wpilib.opmode.OpMode;
@@ -20,7 +20,7 @@ import org.wpilib.opmode.Utility;
 @Utility(name = "SysId Drivetrain")
 public class SysIdUtility implements OpMode {
     public SysIdUtility(Robot robot) {
-        final CommandSwerveDrivetrain drivetrain = robot.drivetrain;
+        final Drivetrain drivetrain = robot.drivetrain;
         final CommandXboxController controller = robot.controller;
 
         controller.view().and(controller.y()).whileTrue(drivetrain.sysIdDynamic(Direction.FORWARD));

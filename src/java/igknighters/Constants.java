@@ -17,6 +17,32 @@ import com.ctre.phoenix6.CANBus;
 public final class Constants {
     private Constants() {}
 
+    /**
+     * Which hardware is plugged in. Turn a piece off to run the whole robot code without it, for
+     * prototyping one mechanism while the rest isn't built (or the swerve is on the bench).
+     *
+     * <p>A piece that's off creates no devices and pretends: the drivetrain stands still and drives
+     * Choreo paths perfectly, Mechanism1 is always at its target, Mechanism2 gets a piece when told
+     * to intake and loses it when told to eject. Anything off raises a red alert on the dashboard
+     * and is written in the log's metadata, so it can't be left off by accident unnoticed.
+     */
+    public static final Hardware HARDWARE = Hardware.ALL; // e.g. new Hardware(false, true, true)
+
+    /** One switch per piece of hardware. TODO: one per real mechanism, as they're built. */
+    public record Hardware(boolean drivetrain, boolean mechanism1, boolean mechanism2) {
+        public static final Hardware ALL = new Hardware(true, true, true);
+        public static final Hardware NONE = new Hardware(false, false, false);
+
+        /** What's turned off, for the alert and the log: "drivetrain, mechanism1", or "" */
+        public String off() {
+            final var off = new java.util.ArrayList<String>();
+            if (!drivetrain) off.add("drivetrain");
+            if (!mechanism1) off.add("mechanism1");
+            if (!mechanism2) off.add("mechanism2");
+            return String.join(", ", off);
+        }
+    }
+
     /** Driver Station USB ports (the order of the controllers on the Driver Station's USB tab) */
     public static final class Controllers {
         private Controllers() {}

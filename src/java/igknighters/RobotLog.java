@@ -7,6 +7,7 @@ import org.littletonrobotics.junction.mechanism.LoggedMechanism2d;
 import org.littletonrobotics.junction.networktables.NT4Publisher;
 import org.littletonrobotics.junction.wpilog.WPILOGWriter;
 import org.wpilib.framework.RobotBase;
+import org.wpilib.util.Alert;
 import org.wpilib.util.struct.Struct;
 
 /**
@@ -49,8 +50,23 @@ import org.wpilib.util.struct.Struct;
 public final class RobotLog {
     private RobotLog() {}
 
-    /** Starts AdvantageKit. Call once, first thing in the Robot constructor. */
-    public static void start() {
+    /** Stays up on the dashboard while any hardware is turned off (see Constants.HARDWARE) */
+    private static final Alert hardwareOffAlert = new Alert("Robot", "", Alert.Level.HIGH);
+
+    /**
+     * Starts AdvantageKit. Call once, first thing in the Robot constructor.
+     *
+     * @param hardwareOff what's turned off in Constants.HARDWARE ("" for nothing): shown as an
+     *     alert, and recorded in the log so a log from a robot with a piece turned off says so
+     */
+    public static void start(String hardwareOff) {
+        Logger.recordMetadata("HardwareOff", hardwareOff.isEmpty() ? "none" : hardwareOff);
+        hardwareOffAlert.setText("Running WITHOUT: " + hardwareOff + " (Constants.HARDWARE)");
+        hardwareOffAlert.set(!hardwareOff.isEmpty());
+        if (!hardwareOff.isEmpty()) {
+            event("Running WITHOUT: " + hardwareOff);
+        }
+
         // Which code is this? (shows in AdvantageScope's Metadata tab)
         Logger.recordMetadata("ProjectName", BuildConstants.MAVEN_NAME);
         Logger.recordMetadata("BuildDate", BuildConstants.BUILD_DATE);

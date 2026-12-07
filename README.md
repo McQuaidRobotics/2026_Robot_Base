@@ -61,6 +61,31 @@ SCORING   ──piece is out─────────────────�
 placeholders. Copy them for the real mechanisms. The checklist for adding a state is in
 `Superstructure.java`'s header.
 
+## Running without hardware (prototyping)
+
+Run the whole robot code with the swerve or any mechanism unplugged, as in 2026. Switch pieces
+off in `Constants.HARDWARE`:
+
+```java
+public static final Hardware HARDWARE = new Hardware(false, true, true);  // no drivetrain
+```
+
+A piece that's off creates no devices (no CAN errors) and stands in for itself:
+
+| Off | Reports back |
+|---|---|
+| Drivetrain (`NoDrivetrain`) | Stands still for driving and SysId; drives Choreo paths perfectly, so autos run every step on time |
+| Mechanism1 | Always exactly at its target, so the state machine moves on |
+| Mechanism2 | Gets a game piece the moment it's told to intake, and loses it when told to eject |
+
+Anything off raises a red **"Running WITHOUT: ..."** alert on the dashboard and is recorded as
+`HardwareOff` in the log metadata, so it can't sneak onto the field unnoticed.
+`NoHardwareSmokeTest` runs every opmode with everything off.
+
+New mechanisms keep this up by being copied from `Mechanism1`/`Mechanism2`. The checklist is in
+`Superstructure.java`'s header. (If you ever want AdvantageKit log *replay*, its IO-layer pattern
+would replace this. It's a bigger rewrite of each mechanism, so it isn't done here.)
+
 ## Pose predictor
 
 `util/PosePredictor.java`, updated every loop by `Robot`. Ask it where the robot will be a moment

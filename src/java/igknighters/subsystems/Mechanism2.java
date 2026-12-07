@@ -45,10 +45,12 @@ public class Mechanism2 implements Mechanism {
     /* 2. Hardware                                                                           */
     /* ------------------------------------------------------------------------------------ */
 
-    // ID, bus and port come from Constants, the wiring sheet
-    private final TalonFX motor =
-            new TalonFX(Constants.CAN.MECHANISM_2_MOTOR, Constants.CAN.MECHANISM_BUS);
-    private final DigitalInput beamBreak = new DigitalInput(Constants.DIO.MECHANISM_2_BEAM_BREAK);
+    /* Both null while this mechanism is turned off (see the constructor) */
+    private final TalonFX motor;
+    private final DigitalInput beamBreak;
+
+    /** Turned off only: whether it would be holding a piece by now (see hasGamePiece) */
+    private boolean pretendHasPiece = false;
 
     private final VoltageOut request = new VoltageOut(Volts.of(0)).withEnableFOC(true);
 
@@ -61,14 +63,28 @@ public class Mechanism2 implements Mechanism {
     /* 3. Constructor                                                                        */
     /* ------------------------------------------------------------------------------------ */
 
-    public Mechanism2() {
+    /**
+     * @param enabled false to run without this mechanism's hardware ({@code Constants.HARDWARE}):
+     *     nothing is created, and it reports doing what it's told instantly (see hasGamePiece)
+     */
+    public Mechanism2(boolean enabled) {
+        Scheduler.getDefault().addPeriodic(this::periodic);
+
+        // ID, bus and port come from Constants, the wiring sheet
+        motor =
+                enabled
+                        ? new TalonFX(Constants.CAN.MECHANISM_2_MOTOR, Constants.CAN.MECHANISM_BUS)
+                        : null;
+        beamBreak = enabled ? new DigitalInput(Constants.DIO.MECHANISM_2_BEAM_BREAK) : null;
+        if (motor == null) {
+            return;
+        }
+
         final var config = new TalonFXConfiguration();
         config.MotorOutput.NeutralMode = NeutralModeValue.Brake;
         // TODO: config.MotorOutput.Inverted so that positive voltage pulls a piece IN
         config.CurrentLimits.withStatorCurrentLimit(Amps.of(40)).withStatorCurrentLimitEnable(true);
         motor.getConfigurator().apply(config);
-
-        Scheduler.getDefault().addPeriodic(this::periodic);
     }
 
     /* ------------------------------------------------------------------------------------ */
@@ -81,6 +97,9 @@ public class Mechanism2 implements Mechanism {
     public boolean hasGamePiece() {
         // A beam break reads true while its beam is clear, so a piece in the way reads false.
         // TODO: for a CANrange or a current spike instead, change only this method.
+        if (beamBreak == null) {
+            return pretendHasPiece; // turned off: see set()
+        }
         return !beamBreak.get();
     }
 
@@ -90,7 +109,13 @@ public class Mechanism2 implements Mechanism {
 
     private void set(Voltage voltage) {
         target = voltage;
-        motor.setControl(request.withOutput(voltage));
+        if (motor != null) {
+            motor.setControl(request.withOutput(voltage));
+        } else if (voltage.in(Volts) > 1) {
+            pretendHasPiece = true; // turned off: intaking gets a piece at once
+        } else if (voltage.in(Volts) < -1) {
+            pretendHasPiece = false; // and ejecting gets rid of it (else eject() never ends)
+        }
     }
 
     private Command runAt(String name, Voltage voltage) {
@@ -147,7 +172,7 @@ public class Mechanism2 implements Mechanism {
         table.log("Command", running.isEmpty() ? "none" : running.get(0).name());
     }
 
-    /** For the simulation only */
+    /** For the simulation only. null while turned off. */
     public TalonFX getMotor() {
         return motor;
     }

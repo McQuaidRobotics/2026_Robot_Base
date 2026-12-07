@@ -7,8 +7,9 @@ import com.ctre.phoenix6.Utils;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 import igknighters.generated.TunerConstants;
 import igknighters.simulation.SuperstructureSim;
-import igknighters.subsystems.CommandSwerveDrivetrain;
+import igknighters.subsystems.Drivetrain;
 import igknighters.subsystems.Leds;
+import igknighters.subsystems.NoDrivetrain;
 import igknighters.subsystems.Vision;
 import igknighters.superstructure.Superstructure;
 import igknighters.util.PosePredictor;
@@ -38,7 +39,9 @@ import org.wpilib.util.Color;
  *
  *   generated/              TunerConstants.java, written by Tuner X. Regenerate, don't edit.
  *   subsystems/             one file per mechanism: its motor, its readings, its commands
+ *       Drivetrain                what the code may ask of the drivetrain; two versions:
  *       CommandSwerveDrivetrain   the swerve drive (CTRE), including Choreo trajectory following
+ *       NoDrivetrain              stand-in while the swerve is turned off (Constants.HARDWARE)
  *       Mechanism1                TEMPLATE: goes to positions (arm, elevator, wrist)
  *       Mechanism2                TEMPLATE: spins (intake, rollers), with a game piece sensor
  *       Vision                    the Limelights (LimelightLib 2)
@@ -82,52 +85,68 @@ public class Robot extends LoggedOpModeRobot {
             new CommandXboxController(Constants.Controllers.DRIVER_PORT);
 
     /* ---- Hardware ---- */
-    public final CommandSwerveDrivetrain drivetrain = TunerConstants.createDrivetrain();
+    /** The swerve drive, or a stand-in while it's turned off ({@code Constants.HARDWARE}) */
+    public final Drivetrain drivetrain;
 
     /** Every mechanism except the drivetrain, run by a state machine */
-    public final Superstructure superstructure = new Superstructure();
+    public final Superstructure superstructure;
 
     /**
      * The Limelights. Feeds the drivetrain's position estimate on its own; opmodes can only switch
      * it off.
      */
-    public final Vision vision = new Vision(drivetrain);
+    public final Vision vision;
 
     /** The LED strip. What each half shows is set up in the constructor. */
     public final Leds leds = new Leds();
 
-    /**
-     * Choreo. Autos build their trajectories from this (see {@code opmodes/auto}). Paths are drawn
-     * for the BLUE alliance in the Choreo app; with flipping on they're mirrored on red. Trajectory
-     * files go in src/main/deploy/choreo/.
-     */
     /**
      * Where the robot will be a moment from now, for aiming while moving. Updated every loop below;
      * ask it with {@code posePredictor.predict(seconds)}.
      */
     public final PosePredictor posePredictor = new PosePredictor();
 
-    public final AutoFactory autoFactory =
-            new AutoFactory(
-                    () -> drivetrain.getState().Pose,
-                    drivetrain::resetPose,
-                    drivetrain::followTrajectory,
-                    true,
-                    drivetrain,
-                    // Choreo says when each path starts and stops: the predictor uses the path
-                    (path, starting) ->
-                            posePredictor.setPath(
-                                    starting ? path : null,
-                                    MatchState.getAlliance().orElse(Alliance.BLUE) == Alliance.RED,
-                                    Utils.getCurrentTimeSeconds()));
+    /**
+     * Choreo. Autos build their trajectories from this (see {@code opmodes/auto}). Paths are drawn
+     * for the BLUE alliance in the Choreo app; with flipping on they're mirrored on red. Trajectory
+     * files go in src/main/deploy/choreo/.
+     */
+    public final AutoFactory autoFactory;
 
     private final RobotLog.Table predictorLog = RobotLog.table("PosePredictor");
 
     private final Scheduler scheduler = Scheduler.getDefault();
 
+    /** The robot, with whatever hardware {@code Constants.HARDWARE} says is plugged in */
     public Robot() {
-        // LOGGING: start AdvantageKit, then the drivetrain's logging
-        RobotLog.start();
+        this(Constants.HARDWARE);
+    }
+
+    /**
+     * @param hardware which hardware is plugged in; the rest is stood in for (see Constants)
+     */
+    public Robot(Constants.Hardware hardware) {
+        // LOGGING: start AdvantageKit first, saying loudly if anything is turned off
+        RobotLog.start(hardware.off());
+
+        drivetrain = hardware.drivetrain() ? TunerConstants.createDrivetrain() : new NoDrivetrain();
+        superstructure = new Superstructure(hardware);
+        vision = new Vision(drivetrain);
+        autoFactory =
+                new AutoFactory(
+                        () -> drivetrain.getState().Pose,
+                        drivetrain::resetPose,
+                        drivetrain::followTrajectory,
+                        true,
+                        drivetrain,
+                        // Choreo says when each path starts and stops: the predictor uses the path
+                        (path, starting) ->
+                                posePredictor.setPath(
+                                        starting ? path : null,
+                                        MatchState.getAlliance().orElse(Alliance.BLUE)
+                                                == Alliance.RED,
+                                        Utils.getCurrentTimeSeconds()));
+
         new SwerveTelemetry(drivetrain);
 
         // While disabled, let the drive motors go to their neutral mode, whichever opmode is picked
@@ -154,7 +173,8 @@ public class Robot extends LoggedOpModeRobot {
          * SIMULATION: on a laptop, put pretend physics behind the mechanisms' motors. The
          * drivetrain simulates itself (see CommandSwerveDrivetrain.startSimThread).
          */
-        if (isSimulation()) {
+        // (It models the mechanisms together, so it needs them all; one that's off fakes itself.)
+        if (isSimulation() && hardware.mechanism1() && hardware.mechanism2()) {
             final var sim = new SuperstructureSim(superstructure);
             sim.preload(); // start with a game piece, like a match. Remove to start empty.
         }

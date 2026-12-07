@@ -1,7 +1,7 @@
 package igknighters;
 
 import com.ctre.phoenix6.SignalLogger;
-import igknighters.subsystems.CommandSwerveDrivetrain;
+import igknighters.subsystems.Drivetrain;
 import org.wpilib.command3.Scheduler;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
@@ -27,9 +27,9 @@ import org.wpilib.math.kinematics.SwerveModuleVelocity;
  */
 public class SwerveTelemetry {
     private final RobotLog.Table table = RobotLog.table("Drive");
-    private final CommandSwerveDrivetrain drivetrain;
+    private final Drivetrain drivetrain;
 
-    public SwerveTelemetry(CommandSwerveDrivetrain drivetrain) {
+    public SwerveTelemetry(Drivetrain drivetrain) {
         this.drivetrain = drivetrain;
 
         // Odometry thread: the whole state into the hoot log, time-aligned with the motor signals

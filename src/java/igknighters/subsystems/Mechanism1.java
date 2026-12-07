@@ -30,6 +30,13 @@ import org.wpilib.units.measure.Angle;
  *   6. periodic()  logging
  * </pre>
  *
+ * <h2>Turning it off</h2>
+ *
+ * Every mechanism can run with its hardware unplugged, for prototyping the rest of the robot
+ * ({@code Constants.HARDWARE}). Then its motor is null: guard each write ({@code if (motor !=
+ * null)}), and make each reading report that the last command was done instantly. A copy of this
+ * file has to keep that up.
+ *
  * <h2>Rules</h2>
  *
  * <ul>
@@ -81,9 +88,8 @@ public class Mechanism1 implements Mechanism {
     /* 2. Hardware                                                                           */
     /* ------------------------------------------------------------------------------------ */
 
-    // ID and bus come from Constants, the wiring sheet
-    private final TalonFX motor =
-            new TalonFX(Constants.CAN.MECHANISM_1_MOTOR, Constants.CAN.MECHANISM_BUS);
+    /** null while this mechanism is turned off (see the constructor) */
+    private final TalonFX motor;
 
     /*
      * Motion Magic: a smooth, speed-limited move to a position, run inside the motor controller
@@ -103,7 +109,23 @@ public class Mechanism1 implements Mechanism {
     /* 3. Constructor                                                                        */
     /* ------------------------------------------------------------------------------------ */
 
-    public Mechanism1() {
+    /**
+     * @param enabled false to run without this mechanism's hardware ({@code Constants.HARDWARE}):
+     *     no motor is created, and it reports doing what it's told instantly (see getAngle)
+     */
+    public Mechanism1(boolean enabled) {
+        // Commands v3 mechanisms have no periodic() of their own, so register one
+        Scheduler.getDefault().addPeriodic(this::periodic);
+
+        // ID and bus come from Constants, the wiring sheet
+        motor =
+                enabled
+                        ? new TalonFX(Constants.CAN.MECHANISM_1_MOTOR, Constants.CAN.MECHANISM_BUS)
+                        : null;
+        if (motor == null) {
+            return;
+        }
+
         final var config = new TalonFXConfiguration();
         config.MotorOutput.NeutralMode = NeutralModeValue.Brake;
         // TODO: config.MotorOutput.Inverted so that positive voltage raises the mechanism
@@ -144,9 +166,6 @@ public class Mechanism1 implements Mechanism {
         // No absolute sensor: assume the robot is turned on with the mechanism stowed.
         // TODO: with a CANcoder on the joint, delete this line (see the class comment).
         motor.setPosition(STOW);
-
-        // Commands v3 mechanisms have no periodic() of their own, so register one
-        Scheduler.getDefault().addPeriodic(this::periodic);
     }
 
     /* ------------------------------------------------------------------------------------ */
@@ -157,7 +176,8 @@ public class Mechanism1 implements Mechanism {
      * @return where the mechanism is right now (measured, not the target)
      */
     public Angle getAngle() {
-        return motor.getPosition().getValue();
+        // Turned off: "arrived" the moment it's told, so the state machine carries on
+        return motor == null ? target : motor.getPosition().getValue();
     }
 
     /**
@@ -181,7 +201,9 @@ public class Mechanism1 implements Mechanism {
         return runRepeatedly(
                         () -> {
                             target = angle.get();
-                            motor.setControl(request.withPosition(target));
+                            if (motor != null) {
+                                motor.setControl(request.withPosition(target));
+                            }
                         })
                 .named("Mechanism1." + name);
     }
@@ -212,7 +234,9 @@ public class Mechanism1 implements Mechanism {
         table.log("Command", running.isEmpty() ? "none" : running.get(0).name());
     }
 
-    /** For the simulation only (see {@code simulation/SuperstructureSim}) */
+    /**
+     * For the simulation only (see {@code simulation/SuperstructureSim}). null while turned off.
+     */
     public TalonFX getMotor() {
         return motor;
     }

@@ -37,11 +37,19 @@ import org.wpilib.simulation.SimHooks;
 class OpModeSmokeTest {
     @Test
     void everyOpModeEnables() throws Exception {
+        runEveryOpMode(Constants.Hardware.ALL);
+    }
+
+    /**
+     * The whole check, for a given set of hardware. Call once per test class: HAL, the scheduler
+     * and AdvantageKit are global, so each class runs in its own JVM (build.gradle: forkEvery 1).
+     */
+    static void runEveryOpMode(Constants.Hardware hardware) throws Exception {
         assertTrue(HAL.initialize());
         SimHooks.pauseTiming();
 
         final AtomicReference<Throwable> crash = new AtomicReference<>();
-        final Robot robot = new Robot();
+        final Robot robot = new Robot(hardware);
 
         // 1 m straight along +x in 1 s, from (2, 4): speed up to 2 m/s, then slow down
         final double[] noForce = new double[4];
@@ -86,6 +94,16 @@ class OpModeSmokeTest {
         loop.setDaemon(true);
         loop.start();
         SimHooks.waitForProgramStart();
+        // The loop thread may not have armed its timer yet, and time steps before that are lost.
+        // Step until it has visibly run once (its first log output appears).
+        final var firstOutput =
+                NetworkTableInstance.getDefault()
+                        .getTopic("/AdvantageKit/RealOutputs/Superstructure/State");
+        for (int i = 0; i < 200 && !firstOutput.exists(); i++) {
+            SimHooks.stepTiming(0.02);
+            Thread.sleep(10);
+        }
+        assertTrue(firstOutput.exists(), "the robot loop never ran");
 
         final Map<String, OpModeOption> opModes = new TreeMap<>();
         for (final var option : DriverStationSim.getOpModeOptions()) {
@@ -119,7 +137,12 @@ class OpModeSmokeTest {
                 SimHooks.stepTiming(0.1);
                 seen.add(robot.superstructure.getState());
             }
-            if (opMode.getKey().equals("Drive")) {
+            // Checked first: a crashed robot loop makes every check below fail confusingly
+            if (crash.get() != null) {
+                throw new AssertionError(opMode.getKey() + " crashed the robot loop", crash.get());
+            }
+            assertTrue(loop.isAlive(), opMode.getKey() + " stopped the robot loop");
+            if (opMode.getKey().equals("Drive") && hardware.mechanism1() && hardware.mechanism2()) {
                 // Holding the preload: the bottom half is solid blue. The top half follows vision
                 // instead (no cameras in the sim), so the two halves really are independent.
                 final int bottom = Constants.LEDs.BOTTOM_LENGTH;
@@ -133,18 +156,18 @@ class OpModeSmokeTest {
                 assertFalse(Arrays.equals(first, top), "top shows the same as the bottom");
             }
             if (opMode.getKey().equals("Test: Follow")) {
-                // The path ends at (3, 4); the follower has had 3 s more than it needs
+                // The path ends at (3, 4); the follower has had 3 s more than it needs. With the
+                // drivetrain turned off, the stand-in drives paths perfectly: exactly there.
+                final double tolerance = hardware.drivetrain() ? 0.25 : 1e-6;
                 final var end = robot.drivetrain.getState().Pose;
-                assertEquals(3.0, end.getX(), 0.25, "ended at " + end);
-                assertEquals(4.0, end.getY(), 0.25, "ended at " + end);
+                assertEquals(3.0, end.getX(), tolerance, "ended at " + end);
+                assertEquals(4.0, end.getY(), tolerance, "ended at " + end);
             }
             if (opMode.getKey().startsWith("Example")) {
-                // The sim starts with a preload, and the auto's first step scores it
+                // With hardware: the sim's preload is scored first. Without: the stand-in intakes
+                // a piece in step 3 and scores it in step 4. Either way it reaches SCORING.
                 assertTrue(seen.contains(State.SCORING), "auto never scored: " + seen);
             }
-
-            assertNull(crash.get(), () -> opMode.getKey() + " crashed: " + crash.get());
-            assertTrue(loop.isAlive(), opMode.getKey() + " stopped the robot loop");
         }
 
         // AdvantageKit is publishing our outputs live, where AdvantageScope reads them

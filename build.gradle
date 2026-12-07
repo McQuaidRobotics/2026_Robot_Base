@@ -98,6 +98,8 @@ dependencies {
 
 test {
     useJUnitPlatform()
+    // The smoke tests each start a whole robot; HAL, the scheduler and AdvantageKit are global
+    forkEvery = 1
     systemProperty 'junit.jupiter.extensions.autodetection.enabled', 'true'
 }
 

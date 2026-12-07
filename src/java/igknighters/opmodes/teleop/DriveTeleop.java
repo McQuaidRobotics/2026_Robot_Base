@@ -6,7 +6,7 @@ import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveModule.SteerRequestType;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 import igknighters.Robot;
-import igknighters.subsystems.CommandSwerveDrivetrain;
+import igknighters.subsystems.Drivetrain;
 import igknighters.superstructure.Superstructure;
 import org.wpilib.command3.button.CommandXboxController;
 import org.wpilib.command3.button.RobotModeTriggers;
@@ -72,7 +72,7 @@ public class DriveTeleop implements OpMode {
                     .withSteerRequestType(SteerRequestType.MotionMagicExpo);
 
     public DriveTeleop(Robot robot) {
-        final CommandSwerveDrivetrain drivetrain = robot.drivetrain;
+        final Drivetrain drivetrain = robot.drivetrain;
         final CommandXboxController controller = robot.controller;
         final Superstructure superstructure = robot.superstructure;
 

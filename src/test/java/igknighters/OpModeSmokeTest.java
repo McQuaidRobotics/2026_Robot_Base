@@ -17,6 +17,7 @@ import org.wpilib.hardware.hal.AllianceStationID;
 import org.wpilib.hardware.hal.HAL;
 import org.wpilib.hardware.hal.OpModeOption;
 import org.wpilib.hardware.hal.RobotMode;
+import org.wpilib.networktables.NetworkTableInstance;
 import org.wpilib.opmode.OpMode;
 import org.wpilib.simulation.DriverStationSim;
 import org.wpilib.simulation.SimHooks;
@@ -129,6 +130,15 @@ class OpModeSmokeTest {
 
             assertNull(crash.get(), () -> opMode.getKey() + " crashed: " + crash.get());
             assertTrue(loop.isAlive(), opMode.getKey() + " stopped the robot loop");
+        }
+
+        // AdvantageKit is publishing our outputs live, where AdvantageScope reads them
+        for (final String key : List.of("Superstructure/State", "Drive/Pose", "Vision/Mode")) {
+            assertTrue(
+                    NetworkTableInstance.getDefault()
+                            .getTopic("/AdvantageKit/RealOutputs/" + key)
+                            .exists(),
+                    key + " isn't being logged");
         }
 
         DriverStationSim.setEnabled(false);

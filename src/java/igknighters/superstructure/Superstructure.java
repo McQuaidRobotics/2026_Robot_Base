@@ -6,12 +6,11 @@ import igknighters.RobotLog;
 import igknighters.subsystems.Mechanism1;
 import igknighters.subsystems.Mechanism2;
 import igknighters.util.Requests;
+import org.littletonrobotics.junction.mechanism.LoggedMechanism2d;
+import org.littletonrobotics.junction.mechanism.LoggedMechanismLigament2d;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Scheduler;
 import org.wpilib.command3.StateMachine;
-import org.wpilib.smartdashboard.Mechanism2d;
-import org.wpilib.smartdashboard.MechanismLigament2d;
-import org.wpilib.telemetry.TelemetryTable;
 import org.wpilib.util.Color8Bit;
 
 /**
@@ -84,7 +83,7 @@ public class Superstructure {
     private boolean wantIntake = false;
     private boolean wantScore = false;
 
-    private final TelemetryTable table = RobotLog.table("Superstructure");
+    private final RobotLog.Table table = RobotLog.table("Superstructure");
 
     public Superstructure() {
         // This class isn't a Mechanism (it has no motor of its own), so it registers its own
@@ -264,21 +263,22 @@ public class Superstructure {
      * a line that pivots, and a white tip on it while Mechanism 2 has a piece. It works on the
      * real robot too. TODO: redraw for the real robot (add a root per mechanism).
      */
-    private final Mechanism2d drawing = new Mechanism2d(1.2, 1.2, BACKGROUND);
-    private final MechanismLigament2d stateBar =
+    private final LoggedMechanism2d drawing = new LoggedMechanism2d(1.2, 1.2, BACKGROUND);
+    private final LoggedMechanismLigament2d stateBar =
             drawing.getRoot("StateBar", 0.05, 1.12)
-                    .append(new MechanismLigament2d("State", 1.1, 0, 14, GRAY));
-    private final MechanismLigament2d mechanism1Line =
+                    .append(new LoggedMechanismLigament2d("State", 1.1, 0, 14, GRAY));
+    private final LoggedMechanismLigament2d mechanism1Line =
             drawing.getRoot("Pivot", 0.4, 0.3)
                     .append(
-                            new MechanismLigament2d(
+                            new LoggedMechanismLigament2d(
                                     "Mechanism1",
                                     Mechanism1.LENGTH_METERS,
                                     90,
                                     10,
                                     new Color8Bit(170, 90, 255)));
-    private final MechanismLigament2d pieceLine =
-            mechanism1Line.append(new MechanismLigament2d("GamePiece", 0.12, 0, 8, BACKGROUND));
+    private final LoggedMechanismLigament2d pieceLine =
+            mechanism1Line.append(
+                    new LoggedMechanismLigament2d("GamePiece", 0.12, 0, 8, BACKGROUND));
 
     /**
      * LOGGING: the superstructure's decisions, every loop.

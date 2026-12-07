@@ -9,10 +9,10 @@ import igknighters.simulation.SuperstructureSim;
 import igknighters.subsystems.CommandSwerveDrivetrain;
 import igknighters.subsystems.Vision;
 import igknighters.superstructure.Superstructure;
+import org.littletonrobotics.junction.LoggedOpModeRobot;
 import org.wpilib.command3.Scheduler;
 import org.wpilib.command3.button.CommandXboxController;
 import org.wpilib.command3.button.RobotModeTriggers;
-import org.wpilib.framework.OpModeRobot;
 
 /**
  * The robot: the hardware and helpers that every opmode shares. Start reading the project here.
@@ -22,7 +22,7 @@ import org.wpilib.framework.OpModeRobot;
  * <pre>
  *   Robot.java              (this file) builds everything once, runs the scheduler every loop
  *   Constants.java          CAN IDs, ports, camera names: the wiring sheet
- *   RobotLog.java           logging: starts the log files, logs robot-wide numbers
+ *   RobotLog.java           logging (AdvantageKit): starts it, and how to log
  *   SwerveTelemetry.java    logging for the drivetrain
  *
  *   generated/              TunerConstants.java, written by Tuner X. Regenerate, don't edit.
@@ -57,7 +57,7 @@ import org.wpilib.framework.OpModeRobot;
  * it's picked, and the buttons and commands it sets up only work while it's picked. Anything set up
  * here, in the Robot constructor, applies all the time.
  */
-public class Robot extends OpModeRobot {
+public class Robot extends LoggedOpModeRobot {
     /** Top driving speed, in meters per second */
     public final double maxSpeed = TunerConstants.kSpeedAt12Volts.in(MetersPerSecond);
 
@@ -96,12 +96,9 @@ public class Robot extends OpModeRobot {
     private final Scheduler scheduler = Scheduler.getDefault();
 
     public Robot() {
-        // LOGGING: start the log files
+        // LOGGING: start AdvantageKit, then the drivetrain's logging
         RobotLog.start();
-
-        // LOGGING: the drivetrain hands its state to SwerveTelemetry every odometry update
-        final var swerveTelemetry = new SwerveTelemetry(drivetrain.getKinematics());
-        drivetrain.registerTelemetry(swerveTelemetry::telemeterize);
+        new SwerveTelemetry(drivetrain);
 
         // While disabled, let the drive motors go to their neutral mode, whichever opmode is picked
         final var idle = new SwerveRequest.Idle();
@@ -133,13 +130,9 @@ public class Robot extends OpModeRobot {
 
     @Override
     public void robotPeriodic() {
-        final long loopStart = System.nanoTime();
-
         // Reads the buttons, runs each scheduled command for one step, and every registered
         // periodic
+        // (AdvantageKit logs the loop time, battery and Driver Station around this by itself)
         scheduler.run();
-
-        // LOGGING: robot-wide numbers, last, so the loop time covers the whole loop
-        RobotLog.periodic((System.nanoTime() - loopStart) / 1e6);
     }
 }

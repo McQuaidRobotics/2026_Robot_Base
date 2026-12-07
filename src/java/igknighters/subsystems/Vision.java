@@ -13,7 +13,6 @@ import org.wpilib.command3.Scheduler;
 import org.wpilib.driverstation.RobotState;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.util.Units;
-import org.wpilib.telemetry.TelemetryTable;
 import org.wpilib.util.Alert;
 
 /**
@@ -131,11 +130,11 @@ public class Vision {
     /* ------------------------------------------------------------------------------------ */
 
     /** One camera, with the things that go with it */
-    private record Camera(String name, Limelight limelight, TelemetryTable table) {}
+    private record Camera(String name, Limelight limelight, RobotLog.Table table) {}
 
     private final Camera[] cameras;
     private final CommandSwerveDrivetrain drivetrain;
-    private final TelemetryTable table = RobotLog.table("Vision");
+    private final RobotLog.Table table = RobotLog.table("Vision");
 
     /** Shows on the dashboard (and in the log) while any camera isn't answering, and names which */
     private final Alert disconnectedAlert =

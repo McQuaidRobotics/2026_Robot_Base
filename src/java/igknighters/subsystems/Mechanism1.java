@@ -13,7 +13,6 @@ import java.util.function.Supplier;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
 import org.wpilib.command3.Scheduler;
-import org.wpilib.telemetry.TelemetryTable;
 import org.wpilib.units.measure.Angle;
 
 /**
@@ -98,7 +97,7 @@ public class Mechanism1 implements Mechanism {
     /** Where goTo() last told the motor to go (for logging) */
     private Angle target = STOW;
 
-    private final TelemetryTable table = RobotLog.table("Mechanism1");
+    private final RobotLog.Table table = RobotLog.table("Mechanism1");
 
     /* ------------------------------------------------------------------------------------ */
     /* 3. Constructor                                                                        */

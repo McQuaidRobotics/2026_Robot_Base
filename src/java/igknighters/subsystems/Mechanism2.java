@@ -13,7 +13,6 @@ import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
 import org.wpilib.command3.Scheduler;
 import org.wpilib.hardware.discrete.DigitalInput;
-import org.wpilib.telemetry.TelemetryTable;
 import org.wpilib.units.measure.Time;
 import org.wpilib.units.measure.Voltage;
 
@@ -56,7 +55,7 @@ public class Mechanism2 implements Mechanism {
     /** What the last command asked for (for logging) */
     private Voltage target = Volts.of(0);
 
-    private final TelemetryTable table = RobotLog.table("Mechanism2");
+    private final RobotLog.Table table = RobotLog.table("Mechanism2");
 
     /* ------------------------------------------------------------------------------------ */
     /* 3. Constructor                                                                        */

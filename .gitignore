@@ -192,6 +192,7 @@ compile_commands.json
 .factorypath
 
 # Build data
+src/java/igknighters/BuildConstants.java
 *.wpilog
 
 # Unreleased ChoreoLib jars, committed on purpose (see libs/README.md)

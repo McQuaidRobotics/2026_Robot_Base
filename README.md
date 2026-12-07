@@ -9,6 +9,9 @@ Java 25). It is laid out after the Commands v3 FSM template
   autos only make requests.
 - **Choreo** autos (Commands v3 `AutoFactory`). Each auto is its own opmode.
 - **LimelightLib 2** for vision.
+- **AdvantageKit** logging, as in 2026 (`Robot extends LoggedOpModeRobot`). View it live or from
+  the log file in **AdvantageScope**. How to log something is in
+  [`RobotLog.java`](src/java/igknighters/RobotLog.java).
 - **CTRE Phoenix 6** swerve. The values are the 2026 first bot's.
 
 Start reading at [`Robot.java`](src/java/igknighters/Robot.java). Its header maps the project.
@@ -86,8 +89,8 @@ back:
 
 - `wayfinder`, `vroom`, `Repulsor`: path planning and avoidance (the `avoidance` branch)
 - `sham`: physics sim. Replaced by CTRE's built-in swerve sim and `simulation/SuperstructureSim`
-- `monologue`, AdvantageKit, `Log`, `Telemetry`, `FieldVisualizer`: replaced by `RobotLog`,
-  `SwerveTelemetry` and WPILib 2027 Telemetry
+- `monologue`, `Log`, `Telemetry`, `FieldVisualizer`: replaced by AdvantageKit through
+  `RobotLog` and `SwerveTelemetry`
 - `Luma` object detection (photonlib has no 2027 build in use here)
 - LEDs
 - VisualVM/JMX profiling flags in `build.gradle` (the 2026 version used the roboRIO address)

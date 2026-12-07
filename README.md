@@ -61,6 +61,21 @@ SCORING   ──piece is out─────────────────�
 placeholders. Copy them for the real mechanisms. The checklist for adding a state is in
 `Superstructure.java`'s header.
 
+## LEDs
+
+One strip on one Smart I/O port, split in two halves (`subsystems/Leds.java`). Each half is its
+own Commands v3 mechanism, so each follows its own state, and a flash on one never touches the
+other. What they show is set up in `Robot.setUpLeds()`, and works while disabled too.
+
+| Half | Follows | Colors |
+|---|---|---|
+| Top | Vision (`Vision.status()`) | red blinking: camera unplugged, orange: ignored, yellow: no tags, green: locked on |
+| Bottom | Superstructure state | alliance color: idle, yellow breathing: intaking, blue: holding, red: scoring. Flashes green for 1 s on pickup |
+
+On SystemCore, LED strips and digital inputs share the Smart I/O ports, so `Constants.LEDs.PORT`
+can't be a port the `DIO` constants use. Set the real port and the length of each half in
+`Constants.LEDs`.
+
 ## Choreo is an unreleased build (for now)
 
 ChoreoLib's Commands v3 support was merged on 2026-12-02 but hasn't been released yet. The
@@ -92,7 +107,6 @@ back:
 - `monologue`, `Log`, `Telemetry`, `FieldVisualizer`: replaced by AdvantageKit through
   `RobotLog` and `SwerveTelemetry`
 - `Luma` object detection (photonlib has no 2027 build in use here)
-- LEDs
 - VisualVM/JMX profiling flags in `build.gradle` (the 2026 version used the roboRIO address)
 - Second-bot and demo-bot swerve constants (serial-number switching). Only the first bot's
   values are in `TunerConstants`.

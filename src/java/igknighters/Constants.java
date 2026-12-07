@@ -46,12 +46,32 @@ public final class Constants {
         public static final int MECHANISM_2_MOTOR = 21;
     }
 
-    /** Digital input / output ports on the controller */
+    /**
+     * Digital inputs and outputs: SystemCore's Smart I/O ports. The LED strip uses one of these
+     * ports too (Constants.LEDs.PORT), so each port number may appear only once across both.
+     */
     public static final class DIO {
         private DIO() {}
 
         /** Beam break that sees a game piece inside Mechanism 2 */
         public static final int MECHANISM_2_BEAM_BREAK = 0;
+    }
+
+    /**
+     * The LED strip: one strip, chained, on one Smart I/O port, split in two halves (see Leds).
+     * TODO: real port and counts. Counted from the end the wire plugs into.
+     */
+    public static final class LEDs {
+        private LEDs() {}
+
+        /** A Smart I/O port. Not one the DIO class uses: they share the same ports. */
+        public static final int PORT = 1;
+
+        /** LEDs in the bottom half, which comes first on the wire */
+        public static final int BOTTOM_LENGTH = 30;
+
+        /** LEDs in the top half, after the bottom on the wire */
+        public static final int TOP_LENGTH = 30;
     }
 
     /** The Limelights */

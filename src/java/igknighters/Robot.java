@@ -7,12 +7,16 @@ import com.ctre.phoenix6.swerve.SwerveRequest;
 import igknighters.generated.TunerConstants;
 import igknighters.simulation.SuperstructureSim;
 import igknighters.subsystems.CommandSwerveDrivetrain;
+import igknighters.subsystems.Leds;
 import igknighters.subsystems.Vision;
 import igknighters.superstructure.Superstructure;
 import org.littletonrobotics.junction.LoggedOpModeRobot;
 import org.wpilib.command3.Scheduler;
+import org.wpilib.command3.Trigger;
 import org.wpilib.command3.button.CommandXboxController;
 import org.wpilib.command3.button.RobotModeTriggers;
+import org.wpilib.hardware.led.LEDPattern;
+import org.wpilib.util.Color;
 
 /**
  * The robot: the hardware and helpers that every opmode shares. Start reading the project here.
@@ -31,6 +35,7 @@ import org.wpilib.command3.button.RobotModeTriggers;
  *       Mechanism1                TEMPLATE: goes to positions (arm, elevator, wrist)
  *       Mechanism2                TEMPLATE: spins (intake, rollers), with a game piece sensor
  *       Vision                    the Limelights (LimelightLib 2)
+ *       Leds                      the LED strip: top half vision, bottom half superstructure
  *   superstructure/         Superstructure.java: the state machine that runs the mechanisms together
  *   simulation/             pretend physics, only used on a laptop
  *   util/                   Requests.java: the "ask, don't do" command that buttons and autos use
@@ -80,6 +85,9 @@ public class Robot extends LoggedOpModeRobot {
      */
     public final Vision vision = new Vision(drivetrain);
 
+    /** The LED strip. What each half shows is set up in the constructor. */
+    public final Leds leds = new Leds();
+
     /**
      * Choreo. Autos build their trajectories from this (see {@code opmodes/auto}). Paths are drawn
      * for the BLUE alliance in the Choreo app; with flipping on they're mirrored on red. Trajectory
@@ -118,6 +126,8 @@ public class Robot extends LoggedOpModeRobot {
         // loading
         scheduler.schedule(autoFactory.warmupCmd());
 
+        setUpLeds();
+
         /*
          * SIMULATION: on a laptop, put pretend physics behind the mechanisms' motors. The
          * drivetrain simulates itself (see CommandSwerveDrivetrain.startSimThread).
@@ -126,6 +136,43 @@ public class Robot extends LoggedOpModeRobot {
             final var sim = new SuperstructureSim(superstructure);
             sim.preload(); // start with a game piece, like a match. Remove to start empty.
         }
+    }
+
+    /**
+     * What the LEDs show. Set up here, not in an opmode, so it works all the time, disabled too.
+     * Each half follows its own state; neither knows about the other.
+     */
+    private void setUpLeds() {
+        // TOP: vision, worst problem first
+        leds.top.setDefaultCommand(
+                leds.top.show(
+                        () ->
+                                switch (vision.status()) {
+                                    case DISCONNECTED ->
+                                            LEDPattern.solid(Color.RED).blink(Seconds.of(0.25));
+                                    case IGNORED -> LEDPattern.solid(Color.ORANGE);
+                                    case NO_TAGS -> LEDPattern.solid(Color.YELLOW);
+                                    case LOCKED -> LEDPattern.solid(Color.GREEN);
+                                }));
+
+        // BOTTOM: the superstructure's state
+        leds.bottom.setDefaultCommand(
+                leds.bottom.show(
+                        () ->
+                                switch (superstructure.getState()) {
+                                    case IDLE -> Leds.allianceColor();
+                                    case INTAKING ->
+                                            LEDPattern.solid(Color.YELLOW).breathe(Seconds.of(1));
+                                    case HOLDING -> LEDPattern.solid(Color.BLUE);
+                                    case SCORING -> LEDPattern.solid(Color.RED);
+                                }));
+
+        // Got a game piece: flash the bottom green for a second (the top keeps showing vision)
+        new Trigger(superstructure::hasGamePiece)
+                .onTrue(
+                        leds.bottom.flash(
+                                LEDPattern.solid(Color.GREEN).blink(Seconds.of(0.1)),
+                                Seconds.of(1)));
     }
 
     @Override

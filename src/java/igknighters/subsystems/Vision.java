@@ -193,6 +193,28 @@ public class Vision {
         return trusted;
     }
 
+    /** Vision at a glance, worst first. Shown on the top LED strip (see Robot). */
+    public enum Status {
+        /** A camera isn't answering: check its cable and power */
+        DISCONNECTED,
+        /** The cameras are being ignored on purpose (see {@link #ignore()}) */
+        IGNORED,
+        /** Working, but no estimate used lately: no tags in view, or all of them rejected */
+        NO_TAGS,
+        /** An estimate was used within the last half second */
+        LOCKED
+    }
+
+    /** How long after the last used estimate vision still counts as LOCKED (loops of 20 ms) */
+    private static final int LOCKED_FOR_LOOPS = 25;
+
+    private Status status = Status.DISCONNECTED;
+    private int loopsSinceUsed = LOCKED_FOR_LOOPS;
+
+    public Status status() {
+        return status;
+    }
+
     /* ------------------------------------------------------------------------------------ */
     /* Every loop                                                                            */
     /* ------------------------------------------------------------------------------------ */
@@ -235,6 +257,7 @@ public class Vision {
                 MODE == Mode.MEGATAG_2 && Math.abs(turnRate) > MAX_TURN_RATE_ROTATIONS_PER_SECOND;
 
         String disconnected = "";
+        boolean anyUsed = false;
         for (final Camera camera : cameras) {
             final boolean connected = camera.limelight().isConnected();
             if (!connected) {
@@ -267,6 +290,7 @@ public class Vision {
             /* LOGGING: what we decided about this camera this loop */
             camera.table().log("Connected", connected);
             camera.table().log("Used", used > 0);
+            anyUsed |= used > 0;
             camera.table().log("Rejection", rejection); // of the newest frame; "" = used
             if (lastPose != null) {
                 // Only when there is one: a made-up (0, 0) would look like a pose jump in the log
@@ -277,8 +301,20 @@ public class Vision {
         disconnectedAlert.setText("Limelight not connected:" + disconnected);
         disconnectedAlert.set(!disconnected.isEmpty());
 
+        loopsSinceUsed = anyUsed ? 0 : loopsSinceUsed + 1;
+        if (!disconnected.isEmpty()) {
+            status = Status.DISCONNECTED;
+        } else if (!trusted) {
+            status = Status.IGNORED;
+        } else if (loopsSinceUsed < LOCKED_FOR_LOOPS) {
+            status = Status.LOCKED;
+        } else {
+            status = Status.NO_TAGS;
+        }
+
         table.log("Mode", MODE.name());
         table.log("Trusted", trusted);
+        table.log("Status", status.name());
     }
 
     /**

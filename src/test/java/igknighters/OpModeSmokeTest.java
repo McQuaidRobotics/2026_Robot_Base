@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import choreo.trajectory.SwerveSample;
 import choreo.trajectory.Trajectory;
 import igknighters.superstructure.Superstructure.State;
+import java.util.Arrays;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
@@ -19,6 +20,7 @@ import org.wpilib.hardware.hal.OpModeOption;
 import org.wpilib.hardware.hal.RobotMode;
 import org.wpilib.networktables.NetworkTableInstance;
 import org.wpilib.opmode.OpMode;
+import org.wpilib.simulation.AddressableLEDSim;
 import org.wpilib.simulation.DriverStationSim;
 import org.wpilib.simulation.SimHooks;
 
@@ -116,6 +118,19 @@ class OpModeSmokeTest {
             for (int i = 0; i < 40; i++) { // enabled for 4 s
                 SimHooks.stepTiming(0.1);
                 seen.add(robot.superstructure.getState());
+            }
+            if (opMode.getKey().equals("Drive")) {
+                // Holding the preload: the bottom half is solid blue. The top half follows vision
+                // instead (no cameras in the sim), so the two halves really are independent.
+                final int bottom = Constants.LEDs.BOTTOM_LENGTH;
+                final byte[] leds =
+                        AddressableLEDSim.getGlobalData(0, bottom + Constants.LEDs.TOP_LENGTH);
+                final int bytesPerLed = leds.length / (bottom + Constants.LEDs.TOP_LENGTH);
+                final byte[] first = Arrays.copyOfRange(leds, 0, bytesPerLed);
+                final byte[] top =
+                        Arrays.copyOfRange(leds, bottom * bytesPerLed, (bottom + 1) * bytesPerLed);
+                assertEquals((byte) 255, first[2], "bottom isn't blue: " + Arrays.toString(first));
+                assertFalse(Arrays.equals(first, top), "top shows the same as the bottom");
             }
             if (opMode.getKey().equals("Test: Follow")) {
                 // The path ends at (3, 4); the follower has had 3 s more than it needs

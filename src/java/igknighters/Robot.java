@@ -5,7 +5,6 @@ import static org.wpilib.units.Units.*;
 import choreo.commands3.AutoFactory;
 import com.ctre.phoenix6.Utils;
 import com.ctre.phoenix6.swerve.SwerveRequest;
-import igknighters.generated.TunerConstants;
 import igknighters.simulation.SuperstructureSim;
 import igknighters.subsystems.drivetrain.Drivetrain;
 import igknighters.subsystems.drivetrain.NoDrivetrain;
@@ -37,7 +36,8 @@ import org.wpilib.util.Color;
  *   RobotLog.java           logging (AdvantageKit): starts it, and how to log
  *   SwerveTelemetry.java    logging for the drivetrain
  *
- *   generated/              TunerConstants.java, written by Tuner X. Regenerate, don't edit.
+ *   RobotIdentity.java      which robot this is (by serial number), and its swerve constants
+ *   generated/              one TunerConstants file per robot, written by Tuner X. Don't edit.
  *   subsystems/             one folder per subsystem: its hardware, its readings, its commands
  *       drivetrain/               Drivetrain: what the code may ask of the drivetrain, two versions:
  *                                   CommandSwerveDrivetrain  the swerve (CTRE), Choreo following
@@ -75,7 +75,7 @@ import org.wpilib.util.Color;
  */
 public class Robot extends LoggedOpModeRobot {
     /** Top driving speed, in meters per second */
-    public final double maxSpeed = TunerConstants.kSpeedAt12Volts.in(MetersPerSecond);
+    public final double maxSpeed = RobotIdentity.get().speedAt12Volts.in(MetersPerSecond);
 
     /** Top turning speed (3 rotations per second, as in 2026), in radians per second */
     public final double maxAngularRate = RotationsPerSecond.of(3).in(RadiansPerSecond);
@@ -129,7 +129,10 @@ public class Robot extends LoggedOpModeRobot {
         // LOGGING: start AdvantageKit first, saying loudly if anything is turned off
         RobotLog.start(hardware.off());
 
-        drivetrain = hardware.drivetrain() ? TunerConstants.createDrivetrain() : new NoDrivetrain();
+        drivetrain =
+                hardware.drivetrain()
+                        ? RobotIdentity.get().createDrivetrain.get()
+                        : new NoDrivetrain();
         superstructure = new Superstructure(hardware);
         vision = new Vision(drivetrain);
         autoFactory =

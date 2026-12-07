@@ -60,6 +60,8 @@ public final class RobotLog {
      *     alert, and recorded in the log so a log from a robot with a piece turned off says so
      */
     public static void start(String hardwareOff) {
+        Logger.recordMetadata("RobotIdentity", RobotIdentity.get().name());
+        Logger.recordMetadata("RobotSerial", org.wpilib.system.RobotController.getSerialNumber());
         Logger.recordMetadata("HardwareOff", hardwareOff.isEmpty() ? "none" : hardwareOff);
         hardwareOffAlert.setText("Running WITHOUT: " + hardwareOff + " (Constants.HARDWARE)");
         hardwareOffAlert.set(!hardwareOff.isEmpty());

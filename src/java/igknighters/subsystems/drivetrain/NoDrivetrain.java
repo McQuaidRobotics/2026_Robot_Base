@@ -4,7 +4,7 @@ import choreo.trajectory.SwerveSample;
 import com.ctre.phoenix6.Utils;
 import com.ctre.phoenix6.swerve.SwerveDrivetrain.SwerveDriveState;
 import com.ctre.phoenix6.swerve.SwerveRequest;
-import igknighters.generated.TunerConstants;
+import igknighters.RobotIdentity;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import org.wpilib.command3.Command;
@@ -34,16 +34,9 @@ public class NoDrivetrain implements Drivetrain {
     private final SwerveDriveState state = new SwerveDriveState(4);
     private final SwerveDriveKinematics kinematics =
             new SwerveDriveKinematics(
-                    new Translation2d(
-                            TunerConstants.FrontLeft.LocationX, TunerConstants.FrontLeft.LocationY),
-                    new Translation2d(
-                            TunerConstants.FrontRight.LocationX,
-                            TunerConstants.FrontRight.LocationY),
-                    new Translation2d(
-                            TunerConstants.BackLeft.LocationX, TunerConstants.BackLeft.LocationY),
-                    new Translation2d(
-                            TunerConstants.BackRight.LocationX,
-                            TunerConstants.BackRight.LocationY));
+                    java.util.Arrays.stream(RobotIdentity.get().modules)
+                            .map(m -> new Translation2d(m.LocationX, m.LocationY))
+                            .toArray(Translation2d[]::new));
 
     /** Same as the real drivetrain: the "idle while disabled" and "hold still" commands need it */
     @Override

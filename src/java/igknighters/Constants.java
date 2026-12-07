@@ -11,7 +11,7 @@ import com.ctre.phoenix6.CANBus;
  *   <li><b>Not here:</b> tuning (gains, gear ratios, setpoints, speeds). Those live in the
  *       mechanism's own file, next to the code that uses them.
  *   <li><b>Not here either:</b> the swerve drive's IDs. Tuner X generates those into {@code
- *       generated/TunerConstants.java}; don't copy them.
+ *       generated/}, one file per robot; don't copy them.
  * </ul>
  */
 public final class Constants {
@@ -59,11 +59,11 @@ public final class Constants {
         /**
          * The bus the mechanisms are on. {@code new CANBus()} is the controller's built-in bus. For
          * a CANivore, name it: {@code new CANBus("canivore")}. The swerve drive's bus is separate:
-         * {@code TunerConstants.kCANBus}.
+         * {@code kCANBus} in each robot's file in generated/.
          */
         public static final CANBus MECHANISM_BUS = new CANBus();
 
-        /* The swerve drive uses 1-12 and the Pigeon 31 (see TunerConstants). Mechanisms start at 20. */
+        /* The swerve drive uses 1-12 and the Pigeon 31 (first bot; see generated/). Mechanisms start at 20. */
 
         /** TODO: rename with the mechanism (for example ARM_MOTOR) */
         public static final int MECHANISM_1_MOTOR = 20;

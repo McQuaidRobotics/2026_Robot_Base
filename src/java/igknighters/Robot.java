@@ -3,7 +3,6 @@ package igknighters;
 import static org.wpilib.units.Units.*;
 
 import choreo.commands3.AutoFactory;
-import com.ctre.phoenix6.Utils;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 import igknighters.simulation.SuperstructureSim;
 import igknighters.subsystems.drivetrain.Drivetrain;
@@ -148,7 +147,8 @@ public class Robot extends LoggedOpModeRobot {
                                         starting ? path : null,
                                         MatchState.getAlliance().orElse(Alliance.BLUE)
                                                 == Alliance.RED,
-                                        Utils.getCurrentTimeSeconds()));
+                                        // the drivetrain's clock, which the predictor is fed
+                                        drivetrain.getState().Timestamp));
 
         new SwerveTelemetry(drivetrain);
 

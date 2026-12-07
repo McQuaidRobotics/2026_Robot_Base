@@ -15,7 +15,12 @@
       "decayRate": 0.1,
       "incKey": 550,
       "keyRate": 0.1
-    }, {}, {
+    }, {
+      "decKey": 565,
+      "decayRate": 0.1,
+      "incKey": 552,
+      "keyRate": 0.1
+    }, {
       "decayRate": 1,
       "incKey": 548,
       "keyRate": 1
@@ -26,7 +31,7 @@
     }],
     "axisCount": 6,
     "buttonCount": 15,
-    "buttonKeys": [537, 538, 539, 540, 567, -1, 563, -1, -1, -1, 551, -1, -1, -1, -1],
+    "buttonKeys": [537, 538, 539, 540, 567, -1, 563, -1, -1, 528, 551, -1, -1, -1, -1],
     "povCount": 0
   }, {
     "axisConfig": [{

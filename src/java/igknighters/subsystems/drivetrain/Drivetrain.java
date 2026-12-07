@@ -40,6 +40,9 @@ public interface Drivetrain extends Mechanism {
 
     void registerTelemetry(Consumer<SwerveDriveState> telemetryFunction);
 
+    /** Applies a swerve request once (call it every loop to keep driving) */
+    void setControl(SwerveRequest request);
+
     /** A command that applies a swerve request every loop until it's canceled */
     Command applyRequest(String name, Supplier<SwerveRequest> request);
 

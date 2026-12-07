@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import choreo.trajectory.SwerveSample;
 import choreo.trajectory.Trajectory;
+import igknighters.subsystems.drivetrain.DriveCommands;
 import igknighters.superstructure.Superstructure.State;
 import java.util.Arrays;
 import java.util.EnumSet;
@@ -18,6 +19,8 @@ import org.wpilib.hardware.hal.AllianceStationID;
 import org.wpilib.hardware.hal.HAL;
 import org.wpilib.hardware.hal.OpModeOption;
 import org.wpilib.hardware.hal.RobotMode;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.networktables.NetworkTableInstance;
 import org.wpilib.opmode.OpMode;
 import org.wpilib.simulation.AddressableLEDSim;
@@ -88,6 +91,21 @@ class OpModeSmokeTest {
                                                         .named("Test.Follow"));
                             }
                         });
+        // Drive to a spot 1 m right of where the follow test ends, turned 90°
+        final var spot = new Pose2d(3.0, 3.0, Rotation2d.CCW_90DEG);
+        robot.addOpMode(
+                RobotMode.AUTONOMOUS,
+                "Test: DriveTo",
+                () ->
+                        new OpMode() {
+                            @Override
+                            public void start() {
+                                Scheduler.getDefault()
+                                        .schedule(
+                                                DriveCommands.driveTo(
+                                                        robot.drivetrain, "TestSpot", () -> spot));
+                            }
+                        });
         robot.publishOpModes();
         final Thread loop = new Thread(robot::startCompetition, "robot");
         loop.setUncaughtExceptionHandler((t, e) -> crash.set(e));
@@ -117,7 +135,8 @@ class OpModeSmokeTest {
                                         "Do Nothing",
                                         "Example: Score, Fetch, Score",
                                         "SysId Drivetrain",
-                                        "Test: Follow")),
+                                        "Test: Follow",
+                                        "Test: DriveTo")),
                 opModes.toString());
 
         DriverStationSim.setDsAttached(true);
@@ -162,6 +181,16 @@ class OpModeSmokeTest {
                 final var end = robot.drivetrain.getState().Pose;
                 assertEquals(3.0, end.getX(), tolerance, "ended at " + end);
                 assertEquals(4.0, end.getY(), tolerance, "ended at " + end);
+            }
+            if (opMode.getKey().equals("Test: DriveTo")) {
+                // DriveTo ends within 5 cm and 3°; this checks it really got there
+                final var end = robot.drivetrain.getState().Pose;
+                assertEquals(
+                        0,
+                        end.getTranslation().getDistance(spot.getTranslation()),
+                        0.1,
+                        "ended at " + end);
+                assertEquals(90, end.getRotation().getDegrees(), 5, "ended at " + end);
             }
             if (opMode.getKey().startsWith("Example")) {
                 // With hardware: the sim's preload is scored first. Without: the stand-in intakes

@@ -38,6 +38,7 @@ project into `src/main/deploy/choreo/`. Then copy `ExampleChoreoAuto.java` and c
 | Input | Does |
 |---|---|
 | Left stick / right stick X | Drive (field-centric) / turn, with the 2026 stick curves |
+| Left bumper (hold) | Point the robot where the right stick points (left stick still drives) |
 | Menu (start) | Reset which way is "forward" |
 | Right trigger (hold) | Intake |
 | Right bumper (hold) | Score, once in position |
@@ -85,6 +86,23 @@ Anything off raises a red **"Running WITHOUT: ..."** alert on the dashboard and 
 New mechanisms keep this up by being copied from `Mechanism1`/`Mechanism2`. The checklist is in
 `Superstructure.java`'s header. (If you ever want AdvantageKit log *replay*, its IO-layer pattern
 would replace this. It's a bigger rewrite of each mechanism, so it isn't done here.)
+
+## Drive commands and utilities
+
+- `subsystems/drivetrain/DriveCommands.java` (2026's `SwerveCommands` and heading-lock commands):
+  - `driveTo(...)`: drive to a pose and end when there.
+  - `driveFacing(...)`: drive while facing a heading. The left bumper uses it to point where the
+    right stick points.
+  - `isAt(...)`, `isAtVelocity(...)`, `stop(...)`, `resetHeading(...)` (2026's `zeroGyro`).
+- **Alliance flipping:** `DriveCommands.forAlliance(bluePose)`, or Choreo's `ChoreoAllianceFlipUtil`
+  directly. It replaces 2026's `AllianceSymmetry`, which only knew the 2022-2025 fields (2026 ran
+  with 2025's) and whose `flipHeading()` was wrong for rotated and left-right fields. Choreo's flips
+  the same way as the paths. Set the field type once per season with
+  `ChoreoAllianceFlipUtil.setFlipper(...)` if it isn't rotated.
+- `util/LerpTable.java`: lookup tables with straight lines between points (stick curves, shooter
+  speed by distance), plus `inverseLerp`.
+- `RobotIdentity.java`: one program for several robots, picked by the controller's serial number,
+  each with its own Tuner X file in `generated/`. Update the serial numbers for the SystemCores.
 
 ## Pose predictor
 
@@ -139,6 +157,8 @@ brings the keys back):
 |---|---|
 | W A S D | Left stick (drive) |
 | Q / E | Right stick X (turn) |
+| T / G | Right stick Y (with Q/E: where to point, while Left Shift is held) |
+| Left Shift | Left bumper (point with the right stick) |
 | Space | Right trigger (intake) |
 | F | Right bumper (score) |
 | R | Menu (reset forward) |

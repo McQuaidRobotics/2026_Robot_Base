@@ -6,12 +6,16 @@ import com.ctre.phoenix6.swerve.SwerveModule.DriveRequestType;
 import com.ctre.phoenix6.swerve.SwerveModule.SteerRequestType;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 import igknighters.Robot;
+import igknighters.subsystems.drivetrain.DriveCommands;
 import igknighters.subsystems.drivetrain.Drivetrain;
 import igknighters.superstructure.Superstructure;
 import igknighters.util.LerpTable;
 import igknighters.util.LerpTable.Entry;
+import java.util.function.Supplier;
 import org.wpilib.command3.button.CommandXboxController;
 import org.wpilib.command3.button.RobotModeTriggers;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.opmode.OpMode;
 import org.wpilib.opmode.Teleop;
 import org.wpilib.tunable.TunableDouble;
@@ -23,7 +27,8 @@ import org.wpilib.tunable.Tunables;
  * <pre>
  *   Left stick ............ drive (field-centric)
  *   Right stick (X) ....... turn
- *   Start (menu) .......... reset which way is "forward"
+ *   Left bumper (hold) .... point the robot where the right stick points
+ *   Menu (start) .......... reset which way is "forward"
  *
  *   Right trigger (hold) .. intake a game piece
  *   Right bumper (hold) ... score (starts once the robot is in position)
@@ -83,25 +88,46 @@ public class DriveTeleop implements OpMode {
         drive.withDeadband(robot.maxSpeed * 0.1)
                 .withRotationalDeadband(RotationsPerSecond.of(0.75).in(RadiansPerSecond) * 0.1);
 
+        // The left stick as a driving speed (m/s), shaped and detuned
+        final Supplier<Translation2d> leftStick =
+                () -> {
+                    // X is forward and Y is left in WPILib, so the sticks are negated
+                    final double x = -controller.getLeftY();
+                    final double y = -controller.getLeftX();
+                    final double speed = DETUNE.get() * robot.maxSpeed * shapeTranslation(x, y);
+                    final double angle = Math.atan2(y, x);
+                    return new Translation2d(speed * Math.cos(angle), speed * Math.sin(angle));
+                };
+
         // Drive with the left stick, turn with the right stick
         drivetrain.setDefaultCommand(
                 drivetrain.applyRequest(
                         "Drivetrain.FieldCentricDrive",
                         () -> {
-                            // X is forward and Y is left in WPILib, so the sticks are negated
-                            final double x = -controller.getLeftY();
-                            final double y = -controller.getLeftX();
-                            final double speed =
-                                    DETUNE.get() * robot.maxSpeed * shapeTranslation(x, y);
-                            final double angle = Math.atan2(y, x);
-                            return drive.withVelocityX(speed * Math.cos(angle))
-                                    .withVelocityY(speed * Math.sin(angle))
+                            final Translation2d v = leftStick.get();
+                            return drive.withVelocityX(v.getX())
+                                    .withVelocityY(v.getY())
                                     .withRotationalRate(
                                             DETUNE.get()
                                                     * robot.maxAngularRate
                                                     * ROTATION_CURVE.lerpKeepSign(
                                                             -controller.getRightX()));
                         }));
+
+        // Hold to point the robot where the right stick points (drive with the left stick as usual)
+        controller
+                .leftBumper()
+                .whileTrue(
+                        DriveCommands.driveFacing(
+                                drivetrain,
+                                "PointWithRightStick",
+                                leftStick,
+                                () -> {
+                                    final double x = -controller.getRightY();
+                                    final double y = -controller.getRightX();
+                                    // Stick near the middle: don't turn
+                                    return Math.hypot(x, y) > 0.5 ? new Rotation2d(x, y) : null;
+                                }));
 
         // Make the way the robot is facing now "forward"
         controller.menu().onTrue(drivetrain.seedFieldCentricCommand());

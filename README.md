@@ -61,6 +61,22 @@ SCORING   ──piece is out─────────────────�
 placeholders. Copy them for the real mechanisms. The checklist for adding a state is in
 `Superstructure.java`'s header.
 
+## Pose predictor
+
+`util/PosePredictor.java`, updated every loop by `Robot`. Ask it where the robot will be a moment
+from now, for aiming while moving: `robot.posePredictor.predict(seconds)` (and
+`predictVelocity(seconds)`). It uses position + velocity·t + ½·acceleration·t². While a Choreo path
+runs, it's nudged toward where the path will be.
+
+In AdvantageScope, `PosePredictor/Predicted` is its guess 0.1 s ahead (show it as a ghost robot).
+`PosePredictor/Error (m)` and `Error (deg)` say how far off that guess turned out to be. Use those
+to tune it on the real robot.
+
+Fixed from 2026's version: the acceleration term was always zero (`1 / 2` is integer division),
+heading was predicted turning the wrong way and wrapped wrong past -180°, the Choreo blend pushed
+away from the path, and the Pigeon's robot-relative accelerations were mixed with field-relative
+speeds. `src/test/java/igknighters/util/PosePredictorTest.java` checks each of these.
+
 ## LEDs
 
 One strip on one Smart I/O port, split in two halves (`subsystems/Leds.java`). Each half is its

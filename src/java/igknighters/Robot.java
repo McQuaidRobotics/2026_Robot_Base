@@ -3,6 +3,7 @@ package igknighters;
 import static org.wpilib.units.Units.*;
 
 import choreo.commands3.AutoFactory;
+import com.ctre.phoenix6.Utils;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 import igknighters.generated.TunerConstants;
 import igknighters.simulation.SuperstructureSim;
@@ -10,12 +11,18 @@ import igknighters.subsystems.CommandSwerveDrivetrain;
 import igknighters.subsystems.Leds;
 import igknighters.subsystems.Vision;
 import igknighters.superstructure.Superstructure;
+import igknighters.util.PosePredictor;
 import org.littletonrobotics.junction.LoggedOpModeRobot;
 import org.wpilib.command3.Scheduler;
 import org.wpilib.command3.Trigger;
 import org.wpilib.command3.button.CommandXboxController;
 import org.wpilib.command3.button.RobotModeTriggers;
+import org.wpilib.driverstation.Alliance;
+import org.wpilib.driverstation.MatchState;
 import org.wpilib.hardware.led.LEDPattern;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.util.Color;
 
 /**
@@ -39,6 +46,7 @@ import org.wpilib.util.Color;
  *   superstructure/         Superstructure.java: the state machine that runs the mechanisms together
  *   simulation/             pretend physics, only used on a laptop
  *   util/                   Requests.java: the "ask, don't do" command that buttons and autos use
+ *                           PosePredictor.java: where the robot will be a moment from now
  *   opmodes/                what shows up in the Driver Station's opmode list
  *       teleop/DriveTeleop        the driver's controls
  *       auto/...                  one file per autonomous routine (Choreo)
@@ -93,13 +101,27 @@ public class Robot extends LoggedOpModeRobot {
      * for the BLUE alliance in the Choreo app; with flipping on they're mirrored on red. Trajectory
      * files go in src/main/deploy/choreo/.
      */
+    /**
+     * Where the robot will be a moment from now, for aiming while moving. Updated every loop below;
+     * ask it with {@code posePredictor.predict(seconds)}.
+     */
+    public final PosePredictor posePredictor = new PosePredictor();
+
     public final AutoFactory autoFactory =
             new AutoFactory(
                     () -> drivetrain.getState().Pose,
                     drivetrain::resetPose,
                     drivetrain::followTrajectory,
                     true,
-                    drivetrain);
+                    drivetrain,
+                    // Choreo says when each path starts and stops: the predictor uses the path
+                    (path, starting) ->
+                            posePredictor.setPath(
+                                    starting ? path : null,
+                                    MatchState.getAlliance().orElse(Alliance.BLUE) == Alliance.RED,
+                                    Utils.getCurrentTimeSeconds()));
+
+    private final RobotLog.Table predictorLog = RobotLog.table("PosePredictor");
 
     private final Scheduler scheduler = Scheduler.getDefault();
 
@@ -181,5 +203,29 @@ public class Robot extends LoggedOpModeRobot {
         // periodic
         // (AdvantageKit logs the loop time, battery and Driver Station around this by itself)
         scheduler.run();
+
+        updatePosePredictor();
+    }
+
+    /** Feeds the pose predictor the newest drivetrain state, and logs how it's doing */
+    private void updatePosePredictor() {
+        final var state = drivetrain.getState();
+        // The drivetrain reports speed relative to the robot; the predictor wants it on the field
+        final Translation2d fieldVelocity =
+                new Translation2d(state.Velocity.vx, state.Velocity.vy)
+                        .rotateBy(state.Pose.getRotation());
+        posePredictor.update(
+                state.Pose,
+                new ChassisVelocities(
+                        fieldVelocity.getX(), fieldVelocity.getY(), state.Velocity.omega),
+                state.Timestamp);
+
+        /* LOGGING: the prediction (a "ghost" robot in AdvantageScope), and how wrong it turned out */
+        predictorLog.log(
+                "Predicted",
+                posePredictor.predict(PosePredictor.CHECK_LOOKAHEAD_SECONDS),
+                Pose2d.struct);
+        predictorLog.log("Error (m)", posePredictor.getErrorMeters());
+        predictorLog.log("Error (deg)", posePredictor.getErrorDegrees());
     }
 }

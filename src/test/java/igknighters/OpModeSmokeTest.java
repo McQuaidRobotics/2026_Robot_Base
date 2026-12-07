@@ -148,7 +148,12 @@ class OpModeSmokeTest {
         }
 
         // AdvantageKit is publishing our outputs live, where AdvantageScope reads them
-        for (final String key : List.of("Superstructure/State", "Drive/Pose", "Vision/Mode")) {
+        for (final String key :
+                List.of(
+                        "Superstructure/State",
+                        "Drive/Pose",
+                        "Vision/Mode",
+                        "PosePredictor/Predicted")) {
             assertTrue(
                     NetworkTableInstance.getDefault()
                             .getTopic("/AdvantageKit/RealOutputs/" + key)

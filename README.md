@@ -128,8 +128,25 @@ block in `build.gradle`. Details are in [`libs/README.md`](libs/README.md).
 
 ```
 ./gradlew build        # compile, format (spotless), and run the tests
-./gradlew simulateJava # simulator GUI
+./gradlew run          # simulator GUI
 ```
+
+In the simulator, drag **Keyboard 0** onto **Joystick 0** to drive from the keyboard
+(`simgui-ds.json`; the simulator rewrites it when it closes, so `git checkout simgui-ds.json`
+brings the keys back):
+
+| Keys | Controller |
+|---|---|
+| W A S D | Left stick (drive) |
+| Q / E | Right stick X (turn) |
+| Space | Right trigger (intake) |
+| F | Right bumper (score) |
+| R | Menu (reset forward) |
+| V | View (vision on/off) |
+| 1 2 3 4 | A B X Y (SysId: V or R with 3/4) |
+
+The sim GUI shows the superstructure drawing, alerts and the LED strip. For the field, connect
+AdvantageScope to the simulator.
 
 In the simulator, **pick an alliance station before enabling an auto**. Choreo won't start a
 routine while the alliance is unknown (it needs it to mirror the paths), and only raises an alert.

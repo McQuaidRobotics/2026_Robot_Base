@@ -8,9 +8,10 @@ import com.ctre.phoenix6.swerve.SwerveRequest;
 import igknighters.Robot;
 import igknighters.subsystems.drivetrain.Drivetrain;
 import igknighters.superstructure.Superstructure;
+import igknighters.util.LerpTable;
+import igknighters.util.LerpTable.Entry;
 import org.wpilib.command3.button.CommandXboxController;
 import org.wpilib.command3.button.RobotModeTriggers;
-import org.wpilib.math.interpolation.InterpolatingDoubleTreeMap;
 import org.wpilib.opmode.OpMode;
 import org.wpilib.opmode.Teleop;
 import org.wpilib.tunable.TunableDouble;
@@ -45,20 +46,20 @@ public class DriveTeleop implements OpMode {
      * Stick shaping from 2026 (ControllerConstants): a small deadzone, then gentle near the middle
      * of the stick and full speed at the edge. Input and output are 0 to 1.
      */
-    private static final InterpolatingDoubleTreeMap TRANSLATION_CURVE =
-            curve(
-                    0.0, 0.0,
-                    0.03, 0.0, // deadzone
-                    0.4, 0.3,
-                    1.0, 1.0);
+    static final LerpTable TRANSLATION_CURVE =
+            new LerpTable(
+                    new Entry(0.0, 0.0),
+                    new Entry(0.03, 0.0), // deadzone
+                    new Entry(0.4, 0.3),
+                    new Entry(1.0, 1.0));
 
-    private static final InterpolatingDoubleTreeMap ROTATION_CURVE =
-            curve(
-                    0.0, 0.0,
-                    0.03, 0.0, // deadzone
-                    0.5, 0.3,
-                    0.7, 0.6,
-                    1.0, 1.0);
+    static final LerpTable ROTATION_CURVE =
+            new LerpTable(
+                    new Entry(0.0, 0.0),
+                    new Entry(0.03, 0.0), // deadzone
+                    new Entry(0.5, 0.3),
+                    new Entry(0.7, 0.6),
+                    new Entry(1.0, 1.0));
 
     /**
      * Scales all driving speed, 0 to 1. Change it on the dashboard (Tunables › Drive › Detune), for
@@ -98,8 +99,7 @@ public class DriveTeleop implements OpMode {
                                     .withRotationalRate(
                                             DETUNE.get()
                                                     * robot.maxAngularRate
-                                                    * shape(
-                                                            ROTATION_CURVE,
+                                                    * ROTATION_CURVE.lerpKeepSign(
                                                             -controller.getRightX()));
                         }));
 
@@ -143,19 +143,6 @@ public class DriveTeleop implements OpMode {
         }
         final double diagonal = 1.0 - Math.abs(ax - ay) / max; // 0 along an axis, 1 at 45°
         final double magnitude = Math.min(1.0, Math.max(0.0, Math.hypot(x, y) - 0.12 * diagonal));
-        return TRANSLATION_CURVE.get(magnitude);
-    }
-
-    /** The curve applied to a -1 to 1 stick value, keeping its sign */
-    static double shape(InterpolatingDoubleTreeMap curve, double value) {
-        return Math.copySign(curve.get(Math.min(1.0, Math.abs(value))), value);
-    }
-
-    private static InterpolatingDoubleTreeMap curve(double... inOut) {
-        final var map = new InterpolatingDoubleTreeMap();
-        for (int i = 0; i < inOut.length; i += 2) {
-            map.put(inOut[i], inOut[i + 1]);
-        }
-        return map;
+        return TRANSLATION_CURVE.lerp(magnitude);
     }
 }

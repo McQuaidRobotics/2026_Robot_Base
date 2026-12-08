@@ -9,10 +9,14 @@ import igknighters.Constants;
 import igknighters.RobotLog;
 import igknighters.subsystems.drivetrain.Drivetrain;
 import igknighters.util.Requests;
+import java.util.Map;
+import java.util.Random;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Scheduler;
 import org.wpilib.driverstation.RobotState;
+import org.wpilib.framework.RobotBase;
 import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.linalg.VecBuilder;
 import org.wpilib.math.util.Units;
 import org.wpilib.util.Alert;
 
@@ -144,8 +148,29 @@ public class Vision {
     /** False while something has asked us not to believe the cameras (see {@link #ignore()}) */
     private boolean trusted = true;
 
+    /**
+     * SIMULATOR ONLY: where each pretend camera looks, by name (see VisionSimulator). TODO: match
+     * the real mounting. A camera not listed looks forward.
+     */
+    private static final Map<String, VisionSimulator.Camera> SIM_CAMERAS =
+            Map.of(
+                    "limelight", new VisionSimulator.Camera(0, 60, 5),
+                    "limelight-intake", new VisionSimulator.Camera(0, 60, 5),
+                    "limelight-back", new VisionSimulator.Camera(180, 60, 5),
+                    "limelight-left", new VisionSimulator.Camera(90, 60, 5));
+
+    /** The pretend cameras, in the simulator; null on the robot */
+    private final VisionSimulator simulator;
+
     public Vision(Drivetrain drivetrain) {
         this.drivetrain = drivetrain;
+        simulator =
+                RobotBase.isSimulation()
+                        ? new VisionSimulator(
+                                VisionSimulator.loadTags("apriltags/2026-rebuilt.json"),
+                                drivetrain::simulatedTruePose,
+                                new Random(3173)) // same noise every run: repeatable sims
+                        : null;
 
         final var names = Constants.Vision.CAMERAS;
         cameras = new Camera[names.length];
@@ -260,6 +285,11 @@ public class Vision {
         String disconnected = "";
         boolean anyUsed = false;
         for (final Camera camera : cameras) {
+            if (simulator != null) {
+                anyUsed |= simulate(camera);
+                continue;
+            }
+
             final boolean connected = camera.limelight().isConnected();
             if (!connected) {
                 disconnected += " " + camera.name();
@@ -316,6 +346,38 @@ public class Vision {
         table.log("Mode", MODE.name());
         table.log("Trusted", trusted);
         table.log("Status", status.name());
+    }
+
+    /**
+     * SIMULATOR ONLY: one pretend camera's frame, used and logged the way a real one is.
+     *
+     * @return true if its estimate was used
+     */
+    private boolean simulate(Camera camera) {
+        final var seen =
+                simulator.estimate(
+                        SIM_CAMERAS.getOrDefault(
+                                camera.name(), new VisionSimulator.Camera(0, 60, 5)));
+        final String rejection =
+                seen.isEmpty() ? "no tags in view" : trusted ? "" : "vision ignored";
+        seen.ifPresent(
+                estimate -> {
+                    camera.table().log("Tag Count", estimate.tagCount());
+                    camera.table().log("Avg Tag Distance (m)", estimate.nearestTagMeters());
+                    camera.table().log("Trust (m)", estimate.stdDevMeters());
+                    camera.table().log("Pose", estimate.pose(), Pose2d.struct);
+                    if (rejection.isEmpty()) {
+                        drivetrain.addVisionMeasurement(
+                                estimate.pose(),
+                                estimate.timestamp(), // when that pose was true
+                                VecBuilder.fill(
+                                        estimate.stdDevMeters(), estimate.stdDevMeters(), 1e6));
+                    }
+                });
+        camera.table().log("Connected", true);
+        camera.table().log("Used", rejection.isEmpty());
+        camera.table().log("Rejection", rejection);
+        return rejection.isEmpty();
     }
 
     /**

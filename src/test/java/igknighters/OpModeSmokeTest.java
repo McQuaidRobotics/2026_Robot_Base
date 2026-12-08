@@ -21,6 +21,8 @@ import org.wpilib.hardware.hal.OpModeOption;
 import org.wpilib.hardware.hal.RobotMode;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Transform2d;
+import org.wpilib.math.linalg.VecBuilder;
 import org.wpilib.networktables.NetworkTableInstance;
 import org.wpilib.opmode.OpMode;
 import org.wpilib.simulation.AddressableLEDSim;
@@ -47,6 +49,27 @@ class OpModeSmokeTest {
      * The whole check, for a given set of hardware. Call once per test class: HAL, the scheduler
      * and AdvantageKit are global, so each class runs in its own JVM (build.gradle: forkEvery 1).
      */
+    /**
+     * Runs the simulated robot for a while, at real speed. CTRE's swerve updates its pose on its
+     * own thread on the real clock, so racing simulated time ahead of real time starves the
+     * drivetrain of pose updates and makes path following overshoot.
+     */
+    private static void runFor(double seconds) throws InterruptedException {
+        for (int i = 0; i < Math.round(seconds / 0.02); i++) {
+            SimHooks.stepTiming(0.02);
+            Thread.sleep(20);
+        }
+    }
+
+    /** How far the pose estimate is from where the (simulated) robot really is, in meters */
+    private static double estimateError(Robot robot) {
+        return robot.drivetrain
+                .getState()
+                .Pose
+                .getTranslation()
+                .getDistance(robot.drivetrain.simulatedTruePose().pose().getTranslation());
+    }
+
     static void runEveryOpMode(Constants.Hardware hardware) throws Exception {
         assertTrue(HAL.initialize());
         SimHooks.pauseTiming();
@@ -54,16 +77,17 @@ class OpModeSmokeTest {
         final AtomicReference<Throwable> crash = new AtomicReference<>();
         final Robot robot = new Robot(hardware);
 
-        // 1 m straight along +x in 1 s, from (2, 4): speed up to 2 m/s, then slow down
+        // 1 m straight along +x in 1 s, from (2, 4): speed up to 2 m/s, then slow down (at 4 m/s²;
+        // Choreo interpolates with the speeds and accelerations, so they must agree)
         final double[] noForce = new double[4];
         final var path =
                 new Trajectory<SwerveSample>(
                         "TestStraight",
                         List.of(
                                 new SwerveSample(
-                                        0.0, 2.0, 4.0, 0, 0.0, 0, 0, 0, 0, 0, noForce, noForce),
+                                        0.0, 2.0, 4.0, 0, 0.0, 0, 0, 4.0, 0, 0, noForce, noForce),
                                 new SwerveSample(
-                                        0.5, 2.5, 4.0, 0, 2.0, 0, 0, 0, 0, 0, noForce, noForce),
+                                        0.5, 2.5, 4.0, 0, 2.0, 0, 0, -4.0, 0, 0, noForce, noForce),
                                 new SwerveSample(
                                         1.0, 3.0, 4.0, 0, 0.0, 0, 0, 0, 0, 0, noForce, noForce)),
                         List.of(),
@@ -79,6 +103,11 @@ class OpModeSmokeTest {
                                         .schedule(
                                                 Command.noRequirements(
                                                                 co -> {
+                                                                    // Vision off: the pretend
+                                                                    // cameras' noise (cm) would
+                                                                    // blur a driving check.
+                                                                    // Test: Vision checks vision.
+                                                                    co.fork(robot.vision.ignore());
                                                                     co.await(
                                                                             robot.autoFactory
                                                                                     .resetOdometry(
@@ -87,6 +116,7 @@ class OpModeSmokeTest {
                                                                             robot.autoFactory
                                                                                     .trajectoryCmd(
                                                                                             path));
+                                                                    co.park(); // vision stays off
                                                                 })
                                                         .named("Test.Follow"));
                             }
@@ -102,8 +132,58 @@ class OpModeSmokeTest {
                             public void start() {
                                 Scheduler.getDefault()
                                         .schedule(
-                                                DriveCommands.driveTo(
-                                                        robot.drivetrain, "TestSpot", () -> spot));
+                                                Command.noRequirements(
+                                                                co -> {
+                                                                    co.fork(
+                                                                            robot.vision
+                                                                                    .ignore()); // as above
+                                                                    co.await(
+                                                                            DriveCommands.driveTo(
+                                                                                    robot.drivetrain,
+                                                                                    "TestSpot",
+                                                                                    () -> spot));
+                                                                    co.park(); // vision stays off
+                                                                })
+                                                        .named("Test.DriveTo"));
+                            }
+                        });
+        // Knock the pose estimate 0.5 m off the truth with a few fake, very trusted measurements;
+        // the (pretend) cameras should pull it back. The robot stands still, so it's exact.
+        robot.addOpMode(
+                RobotMode.AUTONOMOUS,
+                "Test: Vision",
+                () ->
+                        new OpMode() {
+                            @Override
+                            public void start() {
+                                Scheduler.getDefault()
+                                        .schedule(
+                                                Command.noRequirements(
+                                                                co -> {
+                                                                    for (int i = 0; i < 10; i++) {
+                                                                        final var truth =
+                                                                                robot.drivetrain
+                                                                                        .simulatedTruePose();
+                                                                        robot.drivetrain
+                                                                                .addVisionMeasurement(
+                                                                                        truth.pose()
+                                                                                                .plus(
+                                                                                                        new Transform2d(
+                                                                                                                0.5,
+                                                                                                                0,
+                                                                                                                Rotation2d
+                                                                                                                        .ZERO)),
+                                                                                        truth
+                                                                                                .timestamp(),
+                                                                                        VecBuilder
+                                                                                                .fill(
+                                                                                                        0.001,
+                                                                                                        0.001,
+                                                                                                        1e6));
+                                                                        co.yield();
+                                                                    }
+                                                                })
+                                                        .named("Test.KnockEstimate"));
                             }
                         });
         robot.publishOpModes();
@@ -136,7 +216,8 @@ class OpModeSmokeTest {
                                         "Example: Score, Fetch, Score",
                                         "SysId Drivetrain",
                                         "Test: Follow",
-                                        "Test: DriveTo")),
+                                        "Test: DriveTo",
+                                        "Test: Vision")),
                 opModes.toString());
 
         DriverStationSim.setDsAttached(true);
@@ -147,14 +228,16 @@ class OpModeSmokeTest {
             DriverStationSim.setOpMode(opMode.getValue().id);
             DriverStationSim.setEnabled(false);
             DriverStationSim.notifyNewData();
-            SimHooks.stepTiming(0.5); // picked, disabled: the opmode is created
+            runFor(0.5); // picked, disabled: the opmode is created
 
             DriverStationSim.setEnabled(true);
             DriverStationSim.notifyNewData();
             final var seen = EnumSet.noneOf(State.class);
+            double worstVisionError = 0;
             for (int i = 0; i < 40; i++) { // enabled for 4 s
-                SimHooks.stepTiming(0.1);
+                runFor(0.1);
                 seen.add(robot.superstructure.getState());
+                worstVisionError = Math.max(worstVisionError, estimateError(robot));
             }
             // Checked first: a crashed robot loop makes every check below fail confusingly
             if (crash.get() != null) {
@@ -192,12 +275,26 @@ class OpModeSmokeTest {
                         "ended at " + end);
                 assertEquals(90, end.getRotation().getDegrees(), 5, "ended at " + end);
             }
+            if (opMode.getKey().equals("Test: Vision") && hardware.drivetrain()) {
+                assertTrue(
+                        worstVisionError > 0.3,
+                        "the knock didn't move the estimate: " + worstVisionError);
+                // Back to within the pretend cameras' noise (about 5-8 cm per frame at these
+                // distances)
+                assertEquals(0, estimateError(robot), 0.1, "vision didn't pull the estimate back");
+            }
             if (opMode.getKey().startsWith("Example")) {
                 // With hardware: the sim's preload is scored first. Without: the stand-in intakes
                 // a piece in step 3 and scores it in step 4. Either way it reaches SCORING.
                 assertTrue(seen.contains(State.SCORING), "auto never scored: " + seen);
             }
         }
+
+        // In the simulator the pretend Limelights stand in for the real ones
+        assertNotEquals(
+                igknighters.subsystems.vision.Vision.Status.DISCONNECTED,
+                robot.vision.status(),
+                "the vision simulator isn't standing in for the cameras");
 
         // AdvantageKit is publishing our outputs live, where AdvantageScope reads them
         for (final String key :

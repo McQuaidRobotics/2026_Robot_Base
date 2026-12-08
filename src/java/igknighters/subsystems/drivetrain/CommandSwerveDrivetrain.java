@@ -6,11 +6,13 @@ import choreo.trajectory.SwerveSample;
 import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.Utils;
 import com.ctre.phoenix6.alerts.AlertableCollection;
+import com.ctre.phoenix6.swerve.SwerveDrivetrain.SwerveDriveState;
 import com.ctre.phoenix6.swerve.SwerveDrivetrainConstants;
 import com.ctre.phoenix6.swerve.SwerveModule;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 import igknighters.generated.FirstBotTunerConstants.TunerSwerveDrivetrain;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 import org.wpilib.command3.Command;
 import org.wpilib.command3.Mechanism;
@@ -20,8 +22,10 @@ import org.wpilib.driverstation.Alliance;
 import org.wpilib.driverstation.MatchState;
 import org.wpilib.driverstation.RobotState;
 import org.wpilib.math.controller.PIDController;
+import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.math.kinematics.SwerveDriveOdometry;
 import org.wpilib.math.linalg.Matrix;
 import org.wpilib.math.numbers.N1;
 import org.wpilib.math.numbers.N3;
@@ -339,6 +343,66 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Dr
         return sysIdRoutineToApply.dynamic(direction);
     }
 
+    /**
+     * SIMULATOR ONLY: wheels and gyro alone, never corrected by vision. The simulated swerve has no
+     * wheel slip, so this is exactly where the robot really is. Updated on every odometry sample
+     * (CTRE's thread, 250 times a second), the same samples CTRE's own estimate uses, so the two
+     * differ only by what vision did. null on the real robot.
+     */
+    private SwerveDriveOdometry simulatedTruth = null;
+
+    /** When simulatedTruth was last updated, on the drivetrain's clock */
+    private double simulatedTruthTime = 0;
+
+    /**
+     * Whoever registered for telemetry (SwerveTelemetry); in the simulator we sit in front of it
+     */
+    private volatile Consumer<SwerveDriveState> telemetry = state -> {};
+
+    private synchronized void updateSimulatedTruth(SwerveDriveState state) {
+        if (simulatedTruth == null) {
+            simulatedTruth =
+                    new SwerveDriveOdometry(
+                            getKinematics(), state.RawHeading, state.ModulePositions, state.Pose);
+        }
+        simulatedTruth.update(state.RawHeading, state.ModulePositions);
+        simulatedTruthTime = state.Timestamp;
+    }
+
+    @Override
+    public TimedPose simulatedTruePose() {
+        // (Never call into CTRE while holding our lock: its odometry thread calls us with its own)
+        synchronized (this) {
+            if (simulatedTruth != null) {
+                // The pose and its time from the same odometry sample: a measurement that claims
+                // an older pose at a newer time drags the estimate backward along the way it moves
+                return new TimedPose(simulatedTruth.getPose(), simulatedTruthTime);
+            }
+        }
+        return Drivetrain.super.simulatedTruePose();
+    }
+
+    /** Also moves the simulated truth: in the simulator, "you are here" means it was put there */
+    @Override
+    public void resetPose(Pose2d pose) {
+        super.resetPose(pose);
+        final var state = getState(); // outside our lock, as above
+        synchronized (this) {
+            if (simulatedTruth != null) {
+                simulatedTruth.resetPosition(state.RawHeading, state.ModulePositions, pose);
+            }
+        }
+    }
+
+    @Override
+    public void registerTelemetry(Consumer<SwerveDriveState> telemetryFunction) {
+        if (Utils.isSimulation()) {
+            telemetry = telemetryFunction; // called from our own hook (see startSimThread)
+        } else {
+            super.registerTelemetry(telemetryFunction);
+        }
+    }
+
     private void periodic() {
         /*
          * Periodically try to apply the operator forward direction for OperatorPerspective control.
@@ -365,6 +429,13 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain implements Dr
     }
 
     private void startSimThread() {
+        // Every odometry sample: update the simulated truth, then whoever registered for telemetry
+        super.registerTelemetry(
+                state -> {
+                    updateSimulatedTruth(state);
+                    telemetry.accept(state);
+                });
+
         lastSimTime = Utils.getCurrentTimeSeconds();
 
         /* Run simulation at a faster rate so PID gains behave more reasonably */

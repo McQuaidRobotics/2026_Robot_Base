@@ -32,6 +32,18 @@ public interface Drivetrain extends Mechanism {
 
     void resetPose(Pose2d pose);
 
+    /** A pose and the time it was true, on the drivetrain's clock: always read together */
+    record TimedPose(Pose2d pose, double timestamp) {}
+
+    /**
+     * SIMULATOR ONLY: where the robot really is, as opposed to where it thinks it is
+     * (getState().Pose, which vision can pull around), and when. For the vision simulator.
+     */
+    default TimedPose simulatedTruePose() {
+        final var state = getState(); // the stand-in drives perfectly, so it's the same
+        return new TimedPose(state.Pose, state.Timestamp);
+    }
+
     /** Drives toward one sample of a Choreo path (Choreo calls this every loop of a path) */
     void followTrajectory(SwerveSample sample);
 

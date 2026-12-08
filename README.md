@@ -104,6 +104,24 @@ would replace this. It's a bigger rewrite of each mechanism, so it isn't done he
 - `RobotIdentity.java`: one program for several robots, picked by the controller's serial number,
   each with its own Tuner X file in `generated/`. Update the serial numbers for the SystemCores.
 
+## Vision in the simulator
+
+LimelightLib has no simulation, so `subsystems/vision/VisionSimulator.java` stands in for the
+cameras in sim (ported from 2026). Each pretend camera looks out at an angle (`Vision.SIM_CAMERAS`;
+TODO: match the real mounts). When an AprilTag is in its view and range, it reports where the
+robot *really* is, plus noise that grows with distance, and now and then drops a frame. Those go
+through the same `Vision` code as real frames: same logging, same LED status.
+
+- **"Really" is:** the drivetrain's wheels-and-gyro-only odometry, updated on every CTRE odometry
+  sample. The simulated swerve has no wheel slip, so that's exact. In 2026 the truth was the
+  robot's own estimate, so vision could only add noise, never fix drift.
+- **Tag positions:** `src/main/deploy/apriltags/2026-rebuilt.json`, since 2027 WPILib doesn't ship
+  layouts yet. Swap in the 2027 layout when it's out.
+- **Noise:** 0.5 cm at 1 m, growing with distance² (about 8 cm at 4 m). It's seeded, so sim runs
+  are repeatable. TODO: tune against real logs.
+- **Test:** `OpModeSmokeTest`'s "Test: Vision" knocks the estimate 0.5 m off while standing still
+  and checks that vision pulls it back.
+
 ## Pose predictor
 
 `util/PosePredictor.java`, updated every loop by `Robot`. Ask it where the robot will be a moment

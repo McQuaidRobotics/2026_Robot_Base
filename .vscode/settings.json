@@ -39,6 +39,10 @@
     "org.mockito.Answers.*",
     "edu.wpi.first.units.Units.*"
   ],
+  "java.completion.maxResults": 0,
+  "editor.inlineSuggest.minShowDelay": 500,
+  "editor.inlineSuggest.suppressSuggestions": false,
+  "editor.quickSuggestions": { "other": "on", "comments": "off", "strings": "off" },
   "java.completion.filteredTypes": [
     "java.awt.*",
     "com.sun.*",

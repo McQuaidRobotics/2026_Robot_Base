@@ -290,6 +290,32 @@ class OpModeSmokeTest {
             }
         }
 
+        // The dashboard's Scheduler widget lists running commands, and its cancel button works
+        final Command forever =
+                Command.noRequirements(
+                                coroutine -> {
+                                    while (true) {
+                                        coroutine.yield();
+                                    }
+                                })
+                        .named("Test: Forever");
+        final var scheduler = Scheduler.getDefault();
+        scheduler.schedule(forever);
+        runFor(0.1);
+        final var nt = NetworkTableInstance.getDefault();
+        assertTrue(
+                Arrays.asList(
+                                nt.getStringArrayTopic("/Tunables/Scheduler/Names")
+                                        .subscribe(new String[0])
+                                        .get())
+                        .contains("Test: Forever"),
+                "the Scheduler widget doesn't list running commands");
+        try (var cancel = nt.getIntegerArrayTopic("/Tunables/Scheduler/Cancel/tune").publish()) {
+            cancel.set(new long[] {scheduler.runId(forever)});
+            runFor(0.1);
+        }
+        assertFalse(scheduler.isRunning(forever), "the Scheduler widget's cancel didn't work");
+
         // In the simulator the pretend Limelights stand in for the real ones
         assertNotEquals(
                 igknighters.subsystems.vision.Vision.Status.DISCONNECTED,
@@ -302,7 +328,9 @@ class OpModeSmokeTest {
                         "Superstructure/State",
                         "Drive/Pose",
                         "Vision/Mode",
-                        "PosePredictor/Predicted")) {
+                        "PosePredictor/Predicted",
+                        "Scheduler/Running",
+                        "Scheduler/Snapshot")) {
             assertTrue(
                     NetworkTableInstance.getDefault()
                             .getTopic("/AdvantageKit/RealOutputs/" + key)

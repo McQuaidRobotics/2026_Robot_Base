@@ -168,6 +168,8 @@ public class Robot extends LoggedOpModeRobot {
 
         // Run Choreo's code once while disabled, so the first real trajectory doesn't stall on
         // loading
+        RobotLog.logCommandEvents(scheduler);
+        RobotLog.showScheduler(scheduler);
         scheduler.schedule(autoFactory.warmupCmd());
 
         setUpLeds();
@@ -226,7 +228,7 @@ public class Robot extends LoggedOpModeRobot {
         // periodic
         // (AdvantageKit logs the loop time, battery and Driver Station around this by itself)
         scheduler.run();
-
+        RobotLog.logScheduler(scheduler);
         updatePosePredictor();
     }
 

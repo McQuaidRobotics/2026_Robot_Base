@@ -2,11 +2,22 @@ package igknighters;
 
 import java.net.InetAddress;
 import java.net.UnknownHostException;
+import java.util.Collection;
 import org.littletonrobotics.junction.Logger;
 import org.littletonrobotics.junction.mechanism.LoggedMechanism2d;
 import org.littletonrobotics.junction.networktables.NT4Publisher;
 import org.littletonrobotics.junction.wpilog.WPILOGWriter;
+import org.wpilib.command3.Command;
+import org.wpilib.command3.Scheduler;
+import org.wpilib.command3.SchedulerEvent;
 import org.wpilib.framework.RobotBase;
+import org.wpilib.smartdashboard.Field2d;
+import org.wpilib.tunable.ComplexTunable;
+import org.wpilib.tunable.Tunable;
+import org.wpilib.tunable.TunableConfig;
+import org.wpilib.tunable.TunableOption;
+import org.wpilib.tunable.TunableTable;
+import org.wpilib.tunable.Tunables;
 import org.wpilib.util.Alert;
 import org.wpilib.util.struct.Struct;
 
@@ -100,12 +111,139 @@ public final class RobotLog {
         return new Table(name + "/");
     }
 
+    public static Field2d field2d() {
+        return new Field2d();
+    }
+
     /**
      * Something that happened once (a state change, an auto step). Printed, and AdvantageKit puts
      * the console in the log with the time of each line. Not for values that change every loop.
      */
     public static void event(String message) {
         System.out.println(message);
+    }
+
+    private static final Table schedulerTable = table("Scheduler");
+
+    /**
+     * Logs the command scheduler: what SmartDashboard's Scheduler widget showed. Call every loop,
+     * right after {@code scheduler.run()}.
+     *
+     * <ul>
+     *   <li>Scheduler/Running, Scheduler/Queued: command names. In Glass, drag one out of the
+     *       NetworkTables view (AdvantageKit/RealOutputs/Scheduler) to get a list widget.
+     *   <li>Scheduler/Loop (ms): how long the scheduler took this loop.
+     *   <li>Scheduler/Snapshot: everything else (parents, requirements, time per command), as
+     *       WPILib's own protobuf; open it in AdvantageScope.
+     * </ul>
+     *
+     * A command that starts and ends in the same loop never shows up here; see {@link
+     * #logCommandEvents}.
+     */
+    public static void logScheduler(Scheduler scheduler) {
+        schedulerTable.log("Running", names(scheduler.getRunningCommands()));
+        schedulerTable.log("Queued", names(scheduler.getQueuedCommands()));
+        schedulerTable.log("Loop (ms)", scheduler.lastRuntimeMs());
+        Logger.recordOutput("Scheduler/Snapshot", Scheduler.proto, scheduler);
+    }
+
+    /**
+     * Prints each time a command starts, finishes, is interrupted or throws, so the log's console
+     * has the whole story, one-loop commands included. Call once.
+     */
+    public static void logCommandEvents(Scheduler scheduler) {
+        scheduler.addEventListener(
+                e -> {
+                    switch (e) {
+                        case SchedulerEvent.Scheduled s ->
+                                event("Command started: " + s.command().name());
+                        case SchedulerEvent.Completed c ->
+                                event("Command finished: " + c.command().name());
+                        case SchedulerEvent.Canceled c ->
+                                event("Command canceled: " + c.command().name());
+                        case SchedulerEvent.Interrupted i ->
+                                event(
+                                        "Command "
+                                                + i.command().name()
+                                                + " interrupted by "
+                                                + i.interrupter().name());
+                        case SchedulerEvent.CompletedWithError c ->
+                                event("Command " + c.command().name() + " CRASHED: " + c.error());
+                        case SchedulerEvent.ForkFailure f ->
+                                event(
+                                        "Command "
+                                                + f.command().name()
+                                                + " couldn't fork: "
+                                                + f.failures());
+                        default -> {} // Mounted and Yielded happen every loop
+                    }
+                });
+    }
+
+    /**
+     * Puts the scheduler on the dashboard as the Scheduler widget, cancel buttons included (what
+     * SmartDashboard.putData(CommandScheduler) gave in 2026). In Glass or the sim GUI it's
+     * NetworkTables &gt; Tunables &gt; Scheduler. Shows the running commands. Call once.
+     */
+    public static void showScheduler(Scheduler scheduler) {
+        // The same Names/Ids/Cancel layout WPILib's v2 CommandScheduler publishes for the widget
+        final TunableConfig readOnly =
+                TunableConfig.of(TunableOption.IMMUTABLE, TunableOption.ALWAYS_GET);
+        final long[] none = {};
+        Tunables.publish(
+                "Scheduler",
+                new ComplexTunable() {
+                    @Override
+                    public String getTunableType() {
+                        return "Scheduler";
+                    }
+
+                    @Override
+                    public void publishTunable(TunableTable table) {
+                        table.publish(
+                                "Names",
+                                Tunable.createConfig(
+                                        () -> names(scheduler.getRunningCommands()),
+                                        null,
+                                        String[].class,
+                                        readOnly));
+                        table.publish(
+                                "Ids",
+                                Tunable.createConfig(
+                                        () -> ids(scheduler, scheduler.getRunningCommands()),
+                                        null,
+                                        long[].class,
+                                        readOnly));
+                        table.publish(
+                                "Cancel",
+                                Tunable.createConfig(
+                                        () -> none,
+                                        toCancel -> {
+                                            final var running = scheduler.getRunningCommands();
+                                            for (final long id : toCancel) {
+                                                for (final Command command : running) {
+                                                    if (scheduler.runId(command) == id) {
+                                                        event(
+                                                                "Canceled from the dashboard: "
+                                                                        + command.name());
+                                                        scheduler.cancel(command);
+                                                    }
+                                                }
+                                            }
+                                        },
+                                        long[].class,
+                                        TunableConfig.of(
+                                                TunableOption.ROBUST, TunableOption.ALWAYS_GET)));
+                    }
+                });
+    }
+
+    private static long[] ids(Scheduler scheduler, Collection<Command> commands) {
+        return commands.stream().mapToLong(scheduler::runId).toArray();
+    }
+
+    private static String[] names(Collection<Command> commands) {
+        return commands.stream().map(Command::name).toArray(String[]::new);
     }
 
     /** Logs under one prefix ("Superstructure/State"). See the class comment. */
@@ -134,6 +272,10 @@ public final class RobotLog {
 
         public void log(String key, String value) {
             Logger.recordOutput(prefix + key, value);
+        }
+
+        public void log(String key, String[] values) {
+            Logger.recordOutput(prefix + key, values);
         }
 
         /** Poses, speeds, ...: anything with a {@code .struct}, so AdvantageScope can draw it */

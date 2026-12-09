@@ -6,6 +6,8 @@ import org.wpilib.command3.Scheduler;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.math.kinematics.SwerveModuleVelocity;
+import org.wpilib.smartdashboard.Field2d;
+import org.wpilib.telemetry.Telemetry;
 
 /**
  * LOGGING for the drivetrain. The drive and steer motors' own signals are in the .hoot file
@@ -27,10 +29,12 @@ import org.wpilib.math.kinematics.SwerveModuleVelocity;
  */
 public class SwerveTelemetry {
     private final RobotLog.Table table = RobotLog.table("Drive");
+    private final Field2d field = RobotLog.field2d();
     private final Drivetrain drivetrain;
 
     public SwerveTelemetry(Drivetrain drivetrain) {
         this.drivetrain = drivetrain;
+        Telemetry.log("FIELD", field);
 
         // Odometry thread: the whole state into the hoot log, time-aligned with the motor signals
         drivetrain.registerTelemetry(
@@ -44,6 +48,7 @@ public class SwerveTelemetry {
 
     private void periodic() {
         final var state = drivetrain.getState();
+        field.setRobotPose(state.Pose);
         table.log("Pose", state.Pose, Pose2d.struct);
         table.log("MeasuredSpeeds", state.Velocity, ChassisVelocities.struct);
         table.log(

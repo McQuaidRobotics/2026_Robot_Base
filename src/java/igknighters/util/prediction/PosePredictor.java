@@ -26,7 +26,7 @@ public class PosePredictor extends SubsystemBase {
         this.Yposes = new ArrayList<Sample>();
         this.Wposes = new ArrayList<Sample>();
         this.derivative = new Derivative();
-        this.swerve = new Swerve();
+        this.swerve =swerve;
     }
 
     public void updatePoints(Swerve swerve) {
@@ -95,11 +95,13 @@ public class PosePredictor extends SubsystemBase {
         return pred_pose;
     }
 
+        
+
     @Override
     public void periodic() {
         updatePoints(swerve);
         Pose2d targetPose = getPredictedPose(Milliseconds.of(100), swerve);
-        FieldVisualizer.getInstance().updateDrivingTarget(targetPose);
+        FieldVisualizer.getInstance().updatePredictedPose(targetPose);
         super.periodic();
     }
 }

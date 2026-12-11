@@ -1,8 +1,8 @@
 package monologue;
 
-import edu.wpi.first.hal.DriverStationJNI;
-import edu.wpi.first.networktables.NetworkTableInstance;
-import edu.wpi.first.networktables.StringPublisher;
+import org.wpilib.hardware.hal.DriverStationJNI;
+import org.wpilib.networktables.NetworkTableInstance;
+import org.wpilib.networktables.StringPublisher;
 
 class RuntimeLog {
     private static final StringPublisher entry;

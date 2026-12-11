@@ -1,9 +1,9 @@
 package monologue;
 
-import edu.wpi.first.networktables.*;
-import edu.wpi.first.util.datalog.*;
-import edu.wpi.first.util.function.BooleanConsumer;
-import edu.wpi.first.util.struct.Struct;
+import org.wpilib.networktables.*;
+import org.wpilib.util.datalog.*;
+import org.wpilib.util.function.BooleanConsumer;
+import org.wpilib.util.struct.Struct;
 import java.util.HashMap;
 import java.util.Optional;
 import java.util.function.Consumer;

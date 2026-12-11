@@ -1,29 +1,29 @@
 package wpilibExt;
 
-import static edu.wpi.first.units.Units.Amp;
-import static edu.wpi.first.units.Units.Amps;
-import static edu.wpi.first.units.Units.NewtonMeters;
-import static edu.wpi.first.units.Units.Ohms;
-import static edu.wpi.first.units.Units.RadiansPerSecond;
-import static edu.wpi.first.units.Units.Volt;
-import static edu.wpi.first.units.Units.Volts;
-import static edu.wpi.first.units.Units.Watts;
+import static org.wpilib.units.Units.Amp;
+import static org.wpilib.units.Units.Amps;
+import static org.wpilib.units.Units.NewtonMeters;
+import static org.wpilib.units.Units.Ohms;
+import static org.wpilib.units.Units.RadiansPerSecond;
+import static org.wpilib.units.Units.Volt;
+import static org.wpilib.units.Units.Volts;
+import static org.wpilib.units.Units.Watts;
 
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.system.plant.DCMotor;
-import edu.wpi.first.math.system.plant.proto.DCMotorProto;
-import edu.wpi.first.math.system.plant.struct.DCMotorStruct;
-import edu.wpi.first.units.AngularVelocityUnit;
-import edu.wpi.first.units.CurrentUnit;
-import edu.wpi.first.units.TorqueUnit;
-import edu.wpi.first.units.VoltageUnit;
-import edu.wpi.first.units.measure.AngularVelocity;
-import edu.wpi.first.units.measure.Current;
-import edu.wpi.first.units.measure.Per;
-import edu.wpi.first.units.measure.Power;
-import edu.wpi.first.units.measure.Resistance;
-import edu.wpi.first.units.measure.Torque;
-import edu.wpi.first.units.measure.Voltage;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.math.system.DCMotor;
+import org.wpilib.math.system.proto.DCMotorProto;
+import org.wpilib.math.system.struct.DCMotorStruct;
+import org.wpilib.units.AngularVelocityUnit;
+import org.wpilib.units.CurrentUnit;
+import org.wpilib.units.TorqueUnit;
+import org.wpilib.units.VoltageUnit;
+import org.wpilib.units.measure.AngularVelocity;
+import org.wpilib.units.measure.Current;
+import org.wpilib.units.measure.Per;
+import org.wpilib.units.measure.Power;
+import org.wpilib.units.measure.Resistance;
+import org.wpilib.units.measure.Torque;
+import org.wpilib.units.measure.Voltage;
 
 public class DCMotorExt extends DCMotor {
 

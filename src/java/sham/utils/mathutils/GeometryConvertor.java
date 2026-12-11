@@ -1,21 +1,21 @@
 package sham.utils.mathutils;
 
-import static edu.wpi.first.units.Units.KilogramSquareMeters;
-import static edu.wpi.first.units.Units.Kilograms;
-import static edu.wpi.first.units.Units.NewtonMeters;
-import static edu.wpi.first.units.Units.Newtons;
+import static org.wpilib.units.Units.KilogramSquareMeters;
+import static org.wpilib.units.Units.Kilograms;
+import static org.wpilib.units.Units.NewtonMeters;
+import static org.wpilib.units.Units.Newtons;
 
-import edu.wpi.first.math.Pair;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rectangle2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Transform2d;
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.units.measure.Force;
-import edu.wpi.first.units.measure.Mass;
-import edu.wpi.first.units.measure.MomentOfInertia;
-import edu.wpi.first.units.measure.Torque;
+import org.wpilib.math.util.Pair;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rectangle2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Transform2d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.units.measure.Force;
+import org.wpilib.units.measure.Mass;
+import org.wpilib.units.measure.MomentOfInertia;
+import org.wpilib.units.measure.Torque;
 import org.dyn4j.geometry.Rectangle;
 import org.dyn4j.geometry.Rotation;
 import org.dyn4j.geometry.Transform;
@@ -72,19 +72,19 @@ public class GeometryConvertor {
                 toWpilibRotation2d(dyn4jTransform.getRotation()));
     }
 
-    public static Vector2 toDyn4jLinearVelocity(ChassisSpeeds wpilibChassisSpeeds) {
+    public static Vector2 toDyn4jLinearVelocity(ChassisVelocities wpilibChassisVelocities) {
         return new Vector2(
-                wpilibChassisSpeeds.vxMetersPerSecond, wpilibChassisSpeeds.vyMetersPerSecond);
+                wpilibChassisVelocities.vx, wpilibChassisVelocities.vy);
     }
 
-    public static ChassisSpeeds toWpilibChassisSpeeds(
+    public static ChassisVelocities toWpilibChassisVelocities(
             Vector2 dyn4jLinearVelocity, double angularVelocityRadPerSec) {
-        return new ChassisSpeeds(
+        return new ChassisVelocities(
                 dyn4jLinearVelocity.x, dyn4jLinearVelocity.y, angularVelocityRadPerSec);
     }
 
-    public static Velocity2d getChassisSpeedsTranslationalComponent(ChassisSpeeds chassisSpeeds) {
-        return new Velocity2d(chassisSpeeds.vxMetersPerSecond, chassisSpeeds.vyMetersPerSecond);
+    public static Velocity2d getChassisVelocitiesTranslationalComponent(ChassisVelocities chassisSpeeds) {
+        return new Velocity2d(chassisSpeeds.vx, chassisSpeeds.vy);
     }
 
     public static Torque toWpilibUnit(org.dyn4j.dynamics.Torque torque) {

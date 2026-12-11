@@ -1,18 +1,18 @@
 package sham;
 
-import static edu.wpi.first.units.Units.Meters;
-import static edu.wpi.first.units.Units.MetersPerSecond;
-import static edu.wpi.first.units.Units.RadiansPerSecond;
+import static org.wpilib.units.Units.Meters;
+import static org.wpilib.units.Units.MetersPerSecond;
+import static org.wpilib.units.Units.RadiansPerSecond;
 
-import edu.wpi.first.epilogue.logging.EpilogueBackend;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.math.kinematics.SwerveModuleState;
-import edu.wpi.first.units.measure.Distance;
-import edu.wpi.first.units.measure.Force;
-import edu.wpi.first.units.measure.LinearVelocity;
-import edu.wpi.first.units.measure.MomentOfInertia;
+import org.wpilib.epilogue.logging.EpilogueBackend;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.math.kinematics.SwerveModuleState;
+import org.wpilib.units.measure.Distance;
+import org.wpilib.units.measure.Force;
+import org.wpilib.units.measure.LinearVelocity;
+import org.wpilib.units.measure.MomentOfInertia;
 import java.util.function.Supplier;
 import sham.ShamArena.ShamEnvTiming;
 import sham.ShamMechanism.MechanismDynamics;
@@ -141,13 +141,13 @@ public class ShamSwerveModule {
         return XY.of(propellingForce, steerMechAngle);
     }
 
-    protected XY<Force> friction(ChassisSpeeds chassisSpeeds, Rotation2d robotHeading) {
+    protected XY<Force> friction(ChassisVelocities chassisSpeeds, Rotation2d robotHeading) {
         final Force gripForce = gravityForce.times(wheelsCoefficientOfFriction);
 
         final Distance drivebaseRadius = Meters.of(translation.getNorm());
         final LinearVelocity tangentialVelocity =
                 MetersPerSecond.of(
-                        chassisSpeeds.omegaRadiansPerSecond * drivebaseRadius.in(Meters));
+                        chassisSpeeds.omega * drivebaseRadius.in(Meters));
         final Rotation2d tangentialAngle =
                 translation.getAngle().rotateBy(robotHeading).rotateBy(Rotation2d.kCCW_90deg);
         final Velocity2d tangentialVelocityVector =
@@ -155,7 +155,7 @@ public class ShamSwerveModule {
                         tangentialVelocity.times(tangentialAngle.getCos()),
                         tangentialVelocity.times(tangentialAngle.getSin()));
         final Velocity2d moduleWorldVelocity =
-                new Velocity2d(chassisSpeeds.vxMetersPerSecond, chassisSpeeds.vyMetersPerSecond);
+                new Velocity2d(chassisSpeeds.vx, chassisSpeeds.vy);
         final Velocity2d moduleDriveVelocity =
                 new Velocity2d(
                         driveMech.state().velocity().in(RadiansPerSecond) * wheelRadius.in(Meters),

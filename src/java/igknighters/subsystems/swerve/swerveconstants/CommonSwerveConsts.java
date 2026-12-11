@@ -1,6 +1,6 @@
 package igknighters.subsystems.swerve.swerveconstants;
 
-import edu.wpi.first.wpilibj2.command.Subsystem;
+import org.wpilib.command2.Subsystem;
 import igknighters.subsystems.swerve.CommandSwerveDrivetrain;
 
 public abstract class CommonSwerveConsts {

@@ -1,16 +1,16 @@
 package sham.utils;
 
-import static edu.wpi.first.units.Units.NewtonMeters;
-import static edu.wpi.first.units.Units.RadiansPerSecond;
+import static org.wpilib.units.Units.NewtonMeters;
+import static org.wpilib.units.Units.RadiansPerSecond;
 
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.units.measure.AngularVelocity;
-import edu.wpi.first.units.measure.Mass;
-import edu.wpi.first.units.measure.MomentOfInertia;
-import edu.wpi.first.units.measure.Torque;
-import edu.wpi.first.util.struct.Struct;
-import edu.wpi.first.util.struct.StructSerializable;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.units.measure.AngularVelocity;
+import org.wpilib.units.measure.Mass;
+import org.wpilib.units.measure.MomentOfInertia;
+import org.wpilib.units.measure.Torque;
+import org.wpilib.util.struct.Struct;
+import org.wpilib.util.struct.StructSerializable;
 import monologue.ProceduralStructGenerator;
 import org.dyn4j.dynamics.Body;
 import sham.utils.mathutils.GeometryConvertor;

@@ -1,20 +1,20 @@
 package igknighters.subsystems.led;
 
-import static edu.wpi.first.units.Units.Centimeter;
-import static edu.wpi.first.units.Units.Meters;
-import static edu.wpi.first.units.Units.MetersPerSecond;
-import static edu.wpi.first.units.Units.Microsecond;
-import static edu.wpi.first.units.Units.Seconds;
+import static org.wpilib.units.Units.Centimeter;
+import static org.wpilib.units.Units.Meters;
+import static org.wpilib.units.Units.MetersPerSecond;
+import static org.wpilib.units.Units.Microsecond;
+import static org.wpilib.units.Units.Seconds;
 
-import edu.wpi.first.units.measure.Distance;
-import edu.wpi.first.units.measure.LinearVelocity;
-import edu.wpi.first.util.struct.Struct;
-import edu.wpi.first.wpilibj.AddressableLEDBuffer;
-import edu.wpi.first.wpilibj.LEDPattern;
-import edu.wpi.first.wpilibj.LEDReader;
-import edu.wpi.first.wpilibj.LEDWriter;
-import edu.wpi.first.wpilibj.RobotController;
-import edu.wpi.first.wpilibj.util.Color;
+import org.wpilib.units.measure.Distance;
+import org.wpilib.units.measure.LinearVelocity;
+import org.wpilib.util.struct.Struct;
+import org.wpilib.hardware.led.AddressableLEDBuffer;
+import org.wpilib.hardware.led.LEDPattern;
+import org.wpilib.hardware.led.LEDReader;
+import org.wpilib.hardware.led.LEDWriter;
+import org.wpilib.system.RobotController;
+import org.wpilib.util.Color;
 import igknighters.Robot;
 import igknighters.util.log.Log;
 import java.nio.ByteBuffer;
@@ -59,7 +59,7 @@ public class LedUtil {
     public static LEDPattern makeRainbow(int saturation, int value) {
         final LEDPattern rainbow = LEDPattern.rainbow(saturation, value);
         final LEDPattern scrollingRainbow =
-                rainbow.scrollAtAbsoluteSpeed(MetersPerSecond.of(.5), Centimeter.of(1.7));
+                rainbow.scrollAtAbsoluteVelocity(MetersPerSecond.of(.5), Centimeter.of(1.7));
         return scrollingRainbow;
     }
 

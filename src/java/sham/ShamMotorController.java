@@ -1,12 +1,12 @@
 package sham;
 
-import static edu.wpi.first.units.Units.Amps;
-import static edu.wpi.first.units.Units.Volts;
+import static org.wpilib.units.Units.Amps;
+import static org.wpilib.units.Units.Volts;
 
-import edu.wpi.first.units.measure.Current;
-import edu.wpi.first.units.measure.Time;
-import edu.wpi.first.units.measure.Voltage;
-import edu.wpi.first.util.struct.Struct;
+import org.wpilib.units.measure.Current;
+import org.wpilib.units.measure.Time;
+import org.wpilib.units.measure.Voltage;
+import org.wpilib.util.struct.Struct;
 import monologue.ProceduralStructGenerator;
 import sham.ShamMechanism.MechanismState;
 import sham.ShamMotorController.ControllerOutput.VoltageOutput;

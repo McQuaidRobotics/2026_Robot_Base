@@ -1,7 +1,7 @@
 package igknighters.subsystems.Luma;
 
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.command2.SubsystemBase;
 import igknighters.Robot;
 import igknighters.subsystems.Luma.Cameras.Camera;
 import igknighters.subsystems.Luma.Cameras.CameraReal;

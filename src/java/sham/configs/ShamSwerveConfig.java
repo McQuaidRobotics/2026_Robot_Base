@@ -1,7 +1,7 @@
 package sham.configs;
 
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.util.struct.Struct;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.util.struct.Struct;
 import java.util.Arrays;
 import java.util.OptionalDouble;
 import monologue.ProceduralStructGenerator;

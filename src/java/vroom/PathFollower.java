@@ -1,16 +1,16 @@
 package vroom;
 
-import static edu.wpi.first.units.Units.MetersPerSecond;
-import static edu.wpi.first.units.Units.RadiansPerSecond;
-import static edu.wpi.first.units.Units.RotationsPerSecond;
+import static org.wpilib.units.Units.MetersPerSecond;
+import static org.wpilib.units.Units.RadiansPerSecond;
+import static org.wpilib.units.Units.RotationsPerSecond;
 
 import com.ctre.phoenix6.swerve.SwerveModule;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 import com.ctre.phoenix6.swerve.SwerveRequest.ForwardPerspectiveValue;
-import edu.wpi.first.math.controller.PIDController;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.wpilibj.Timer;
-import edu.wpi.first.wpilibj2.command.Command;
+import org.wpilib.math.controller.PIDController;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.system.Timer;
+import org.wpilib.command2.Command;
 import igknighters.Robot;
 import igknighters.subsystems.swerve.Swerve;
 import vroom.PathPlanner.PathPoint;
@@ -43,18 +43,18 @@ public class PathFollower {
     }
 
     //     /**
-    //      * Calculates ChassisSpeeds to reach the setpoint at a specific time. * @param
+    //      * Calculates ChassisVelocities to reach the setpoint at a specific time. * @param
     // currentPose The
     //      * actual position of the robot from Odometry.
     //      *
     //      * @param path The pre-generated list of Poses.
     //      * @param timeSeconds The current match time or timer value.
     //      * @param planner The PathPlanner instance used to find the setpoint.
-    //      * @return ChassisSpeeds in meters per second and radians per second.
+    //      * @return ChassisVelocities in meters per second and radians per second.
     //      */
-    //     public ChassisSpeeds calculateSpeeds(Pose2d currentPose, Pose2d[] path, PathPlanner
+    //     public ChassisVelocities calculateSpeeds(Pose2d currentPose, Pose2d[] path, PathPlanner
     // planner) {
-    //         if (path.length == 0) return new ChassisSpeeds();
+    //         if (path.length == 0) return new ChassisVelocities();
 
     //         // Use a physical distance lookahead (e.g., 0.4 meters)
     //         // instead of a time-based one.
@@ -70,7 +70,7 @@ public class PathFollower {
     //                         currentPose.getRotation().getRadians(),
     //                         setpoint.getRotation().getRadians());
 
-    //         return new ChassisSpeeds(-xVelocity, -yVelocity, omega);
+    //         return new ChassisVelocities(-xVelocity, -yVelocity, omega);
     //     }
 
     public Command createFollowPathCommand(Swerve swerve, PathPoint[] path, PathPlanner planner) {
@@ -78,18 +78,18 @@ public class PathFollower {
         return swerve.startRun(
                         () -> timer.start(),
                         () -> {
-                            ChassisSpeeds speeds =
+                            ChassisVelocities speeds =
                                     planner.calculateSpeeds(
                                             swerve.getState().Pose, path, timer.get());
                             swerve.setControl(
                                     m_driveRequest
                                             .withVelocityX(
-                                                    MetersPerSecond.of(speeds.vxMetersPerSecond))
+                                                    MetersPerSecond.of(speeds.vx))
                                             .withVelocityY(
-                                                    MetersPerSecond.of(speeds.vyMetersPerSecond))
+                                                    MetersPerSecond.of(speeds.vy))
                                             .withRotationalRate(
                                                     RadiansPerSecond.of(
-                                                            speeds.omegaRadiansPerSecond)));
+                                                            speeds.omega)));
                         })
                 .finallyDo(() -> timer.reset());
     }

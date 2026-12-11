@@ -1,10 +1,10 @@
 package igknighters;
 
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.networktables.DoubleArrayPublisher;
-import edu.wpi.first.networktables.NetworkTable;
-import edu.wpi.first.networktables.NetworkTableInstance;
-import edu.wpi.first.networktables.StringPublisher;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.networktables.DoubleArrayPublisher;
+import org.wpilib.networktables.NetworkTable;
+import org.wpilib.networktables.NetworkTableInstance;
+import org.wpilib.networktables.StringPublisher;
 import igknighters.util.TunableValues;
 import igknighters.util.TunableValues.TunableBoolean;
 import java.util.List;

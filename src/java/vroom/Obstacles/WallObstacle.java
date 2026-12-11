@@ -1,6 +1,6 @@
 package vroom.Obstacles;
 
-import edu.wpi.first.math.geometry.Translation2d;
+import org.wpilib.math.geometry.Translation2d;
 
 public class WallObstacle implements Obstacle {
     private final double x1, y1, width, height, strength;

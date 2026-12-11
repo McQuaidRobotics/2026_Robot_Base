@@ -2,14 +2,14 @@ package sham.utils.mathutils;
 
 import static wpilibExt.MeasureMath.*;
 
-import edu.wpi.first.math.Pair;
-import edu.wpi.first.units.measure.AngularAcceleration;
-import edu.wpi.first.units.measure.Distance;
-import edu.wpi.first.units.measure.Force;
-import edu.wpi.first.units.measure.LinearAcceleration;
-import edu.wpi.first.units.measure.Mass;
-import edu.wpi.first.units.measure.MomentOfInertia;
-import edu.wpi.first.units.measure.Torque;
+import org.wpilib.math.util.Pair;
+import org.wpilib.units.measure.AngularAcceleration;
+import org.wpilib.units.measure.Distance;
+import org.wpilib.units.measure.Force;
+import org.wpilib.units.measure.LinearAcceleration;
+import org.wpilib.units.measure.Mass;
+import org.wpilib.units.measure.MomentOfInertia;
+import org.wpilib.units.measure.Torque;
 import wpilibExt.MeasureMath;
 
 public class MassMath {

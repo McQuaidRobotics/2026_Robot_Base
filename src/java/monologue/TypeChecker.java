@@ -1,7 +1,7 @@
 package monologue;
 
-import edu.wpi.first.util.sendable.Sendable;
-import edu.wpi.first.util.struct.StructSerializable;
+import org.wpilib.util.sendable.Sendable;
+import org.wpilib.util.struct.StructSerializable;
 
 class TypeChecker {
     private static final Class<?>[] LITERAL_TYPES = {

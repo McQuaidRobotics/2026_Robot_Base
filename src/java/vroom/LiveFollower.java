@@ -1,17 +1,17 @@
 package vroom;
 
-import static edu.wpi.first.units.Units.RadiansPerSecond;
-import static edu.wpi.first.units.Units.RotationsPerSecond;
+import static org.wpilib.units.Units.RadiansPerSecond;
+import static org.wpilib.units.Units.RotationsPerSecond;
 
 import com.ctre.phoenix6.swerve.SwerveModule;
 import com.ctre.phoenix6.swerve.SwerveRequest;
 import com.ctre.phoenix6.swerve.SwerveRequest.ForwardPerspectiveValue;
-import edu.wpi.first.math.controller.PIDController;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Commands;
+import org.wpilib.math.controller.PIDController;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.Commands;
 import igknighters.Robot;
 import igknighters.subsystems.swerve.Swerve;
 import java.util.ArrayList;
@@ -69,7 +69,7 @@ public class LiveFollower {
         return totalForce;
     }
 
-    public static ChassisSpeeds calculateSpeeds(Pose2d current, Pose2d target) {
+    public static ChassisVelocities calculateSpeeds(Pose2d current, Pose2d target) {
         // 1. Calculate the raw "Force Vector" based on current position
         // This uses your existing logic: Attraction + Repulsion
         Translation2d totalForce =
@@ -101,7 +101,7 @@ public class LiveFollower {
                                             .getMaxSpeedMetersPerSecond());
         }
 
-        return new ChassisSpeeds(driveVector.getX(), driveVector.getY(), rotationOutput);
+        return new ChassisVelocities(driveVector.getX(), driveVector.getY(), rotationOutput);
     }
 
     public static Command driveLive(Swerve swerve, Pose2d target) {
@@ -109,14 +109,14 @@ public class LiveFollower {
                 () ->
                         swerve.run(
                                 () -> {
-                                    ChassisSpeeds speeds =
+                                    ChassisVelocities speeds =
                                             calculateSpeeds(swerve.getState().Pose, target);
                                     swerve.setControl(
                                             m_driveRequest
-                                                    .withVelocityX(speeds.vxMetersPerSecond)
-                                                    .withVelocityY(speeds.vyMetersPerSecond)
+                                                    .withVelocityX(speeds.vx)
+                                                    .withVelocityY(speeds.vy)
                                                     .withRotationalRate(
-                                                            speeds.omegaRadiansPerSecond));
+                                                            speeds.omega));
                                 }),
                 Set.of(swerve));
     }

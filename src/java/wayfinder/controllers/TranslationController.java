@@ -1,8 +1,8 @@
 package wayfinder.controllers;
 
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Translation2d;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
 import monologue.Monologue;
 import wayfinder.controllers.Types.Constraints;
 import wayfinder.controllers.Types.Controller;
@@ -109,7 +109,7 @@ public abstract class TranslationController
             double errorDerivative = (positionError - prevError) / period;
             if (kI > 0) {
                 totalError +=
-                        MathUtil.clamp(
+                        Math.clamp(
                                 positionError * period,
                                 -constraints.maxAcceleration() * period / kI,
                                 constraints.maxAcceleration() * period / kI);
@@ -123,7 +123,7 @@ public abstract class TranslationController
                             + (kD * errorDerivative)
                             + setpoint.velocity();
             dirVelo =
-                    MathUtil.clamp(dirVelo, -constraints.maxVelocity(), constraints.maxVelocity());
+                    Math.clamp(dirVelo, -constraints.maxVelocity(), constraints.maxVelocity());
 
             return new Velocity2d(dirVelo * direction.getCos(), dirVelo * direction.getSin());
         }

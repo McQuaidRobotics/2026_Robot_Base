@@ -1,33 +1,33 @@
 package sham.shamController.unitSafeControl;
 
-import static edu.wpi.first.units.Units.Meters;
-import static edu.wpi.first.units.Units.MetersPerSecond;
-import static edu.wpi.first.units.Units.MetersPerSecondPerSecond;
-import static edu.wpi.first.units.Units.Radian;
-import static edu.wpi.first.units.Units.RadiansPerSecond;
-import static edu.wpi.first.units.Units.RadiansPerSecondPerSecond;
-import static edu.wpi.first.units.Units.Second;
+import static org.wpilib.units.Units.Meters;
+import static org.wpilib.units.Units.MetersPerSecond;
+import static org.wpilib.units.Units.MetersPerSecondPerSecond;
+import static org.wpilib.units.Units.Radian;
+import static org.wpilib.units.Units.RadiansPerSecond;
+import static org.wpilib.units.Units.RadiansPerSecondPerSecond;
+import static org.wpilib.units.Units.Second;
 
-import edu.wpi.first.epilogue.logging.EpilogueBackend;
-import edu.wpi.first.units.AccelerationUnit;
-import edu.wpi.first.units.AngleUnit;
-import edu.wpi.first.units.AngularVelocityUnit;
-import edu.wpi.first.units.DistanceUnit;
-import edu.wpi.first.units.LinearVelocityUnit;
-import edu.wpi.first.units.Measure;
-import edu.wpi.first.units.Unit;
-import edu.wpi.first.units.VelocityUnit;
-import edu.wpi.first.units.measure.Acceleration;
-import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.units.measure.AngularAcceleration;
-import edu.wpi.first.units.measure.AngularVelocity;
-import edu.wpi.first.units.measure.Distance;
-import edu.wpi.first.units.measure.LinearAcceleration;
-import edu.wpi.first.units.measure.LinearVelocity;
-import edu.wpi.first.units.measure.Time;
-import edu.wpi.first.units.measure.Velocity;
-import edu.wpi.first.util.struct.Struct;
-import edu.wpi.first.util.struct.StructSerializable;
+import org.wpilib.epilogue.logging.EpilogueBackend;
+import org.wpilib.units.AccelerationUnit;
+import org.wpilib.units.AngleUnit;
+import org.wpilib.units.AngularVelocityUnit;
+import org.wpilib.units.DistanceUnit;
+import org.wpilib.units.LinearVelocityUnit;
+import org.wpilib.units.Measure;
+import org.wpilib.units.Unit;
+import org.wpilib.units.VelocityUnit;
+import org.wpilib.units.measure.Acceleration;
+import org.wpilib.units.measure.Angle;
+import org.wpilib.units.measure.AngularAcceleration;
+import org.wpilib.units.measure.AngularVelocity;
+import org.wpilib.units.measure.Distance;
+import org.wpilib.units.measure.LinearAcceleration;
+import org.wpilib.units.measure.LinearVelocity;
+import org.wpilib.units.measure.Time;
+import org.wpilib.units.measure.Velocity;
+import org.wpilib.util.struct.Struct;
+import org.wpilib.util.struct.StructSerializable;
 import monologue.ProceduralStructGenerator;
 import wpilibExt.MeasureMath;
 
@@ -124,17 +124,17 @@ public class UnitTrapezoidProfile<DIM extends Unit> {
 
     @SuppressWarnings("unchecked")
     public State<DIM> calculate(State<DIM> current, State<DIM> goal, Time deltaTime) {
-        final edu.wpi.first.math.trajectory.TrapezoidProfile internalProfile =
-                new edu.wpi.first.math.trajectory.TrapezoidProfile(
-                        new edu.wpi.first.math.trajectory.TrapezoidProfile.Constraints(
+        final org.wpilib.math.trajectory.TrapezoidProfile internalProfile =
+                new org.wpilib.math.trajectory.TrapezoidProfile(
+                        new org.wpilib.math.trajectory.TrapezoidProfile.Constraints(
                                 maxSlew.baseUnitMagnitude(), maxSlewSlew.baseUnitMagnitude()));
         var internalState =
                 internalProfile.calculate(
                         deltaTime.baseUnitMagnitude(),
-                        new edu.wpi.first.math.trajectory.TrapezoidProfile.State(
+                        new org.wpilib.math.trajectory.TrapezoidProfile.State(
                                 current.value.baseUnitMagnitude(),
                                 current.slew.baseUnitMagnitude()),
-                        new edu.wpi.first.math.trajectory.TrapezoidProfile.State(
+                        new org.wpilib.math.trajectory.TrapezoidProfile.State(
                                 goal.value.baseUnitMagnitude(), goal.slew.baseUnitMagnitude()));
 
         Measure<DIM> value = (Measure<DIM>) current.value.baseUnit().of(internalState.position);

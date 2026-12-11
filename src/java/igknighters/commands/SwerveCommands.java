@@ -1,17 +1,17 @@
 package igknighters.commands;
 
-import static edu.wpi.first.units.Units.RadiansPerSecond;
-import static edu.wpi.first.units.Units.RotationsPerSecond;
+import static org.wpilib.units.Units.RadiansPerSecond;
+import static org.wpilib.units.Units.RotationsPerSecond;
 
 import com.ctre.phoenix6.swerve.SwerveModule;
 import com.ctre.phoenix6.swerve.SwerveRequest;
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.controller.PIDController;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Commands;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.math.controller.PIDController;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.Commands;
 import igknighters.FieldVisualizer;
 import igknighters.Robot;
 import igknighters.subsystems.swerve.Swerve;
@@ -59,8 +59,8 @@ public class SwerveCommands {
      */
     public static BooleanSupplier isAtVelocityAndNotAtStart(
             Swerve swerve,
-            ChassisSpeeds targetSpeeds,
-            ChassisSpeeds tolerance,
+            ChassisVelocities targetSpeeds,
+            ChassisVelocities tolerance,
             Pose2d startPose,
             double positionToleranceMeters,
             double angleToleranceRadians) {
@@ -74,20 +74,20 @@ public class SwerveCommands {
     }
 
     public static BooleanSupplier isAtVelocity(
-            Swerve swerve, ChassisSpeeds targetSpeeds, ChassisSpeeds tolerance) {
+            Swerve swerve, ChassisVelocities targetSpeeds, ChassisVelocities tolerance) {
         return () -> {
-            ChassisSpeeds currentSpeeds = swerve.getFieldRelativeSpeeds();
+            ChassisVelocities currentSpeeds = swerve.getFieldRelativeSpeeds();
             boolean isAt =
-                    Math.abs(currentSpeeds.vxMetersPerSecond - targetSpeeds.vxMetersPerSecond)
-                                    <= tolerance.vxMetersPerSecond
+                    Math.abs(currentSpeeds.vx - targetSpeeds.vx)
+                                    <= tolerance.vx
                             && Math.abs(
-                                            currentSpeeds.vyMetersPerSecond
-                                                    - targetSpeeds.vyMetersPerSecond)
-                                    <= tolerance.vyMetersPerSecond
+                                            currentSpeeds.vy
+                                                    - targetSpeeds.vy)
+                                    <= tolerance.vy
                             && Math.abs(
-                                            currentSpeeds.omegaRadiansPerSecond
-                                                    - targetSpeeds.omegaRadiansPerSecond)
-                                    <= tolerance.omegaRadiansPerSecond;
+                                            currentSpeeds.omega
+                                                    - targetSpeeds.omega)
+                                    <= tolerance.omega;
             return isAt;
         };
     }

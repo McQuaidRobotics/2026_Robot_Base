@@ -8,15 +8,15 @@ import com.ctre.phoenix6.StatusSignal;
 import com.ctre.phoenix6.Utils;
 import com.ctre.phoenix6.swerve.SwerveDrivetrain.SwerveDriveState;
 import com.ctre.phoenix6.swerve.SwerveRequest;
-import edu.wpi.first.math.Matrix;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.math.numbers.N1;
-import edu.wpi.first.math.numbers.N3;
-import edu.wpi.first.wpilibj.Timer;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.SubsystemBase;
-import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import org.wpilib.math.linalg.Matrix;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.math.numbers.N1;
+import org.wpilib.math.numbers.N3;
+import org.wpilib.system.Timer;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.SubsystemBase;
+import org.wpilib.command2.sysid.SysIdRoutine;
 import igknighters.Robot;
 import igknighters.constants.Conv;
 import igknighters.subsystems.swerve.swerveconstants.CommonSwerveConsts;
@@ -139,12 +139,12 @@ public class Swerve extends SubsystemBase {
         }
     }
 
-    public ChassisSpeeds getFieldRelativeSpeeds() {
+    public ChassisVelocities getFieldRelativeSpeeds() {
         if (!isSwerveDisabled) {
             var state = drivetrain.getState();
-            return ChassisSpeeds.fromRobotRelativeSpeeds(state.Speeds, state.Pose.getRotation());
+            return ChassisVelocities.fromRobotRelativeSpeeds(state.Speeds, state.Pose.getRotation());
         } else {
-            return new ChassisSpeeds();
+            return new ChassisVelocities();
         }
     }
 

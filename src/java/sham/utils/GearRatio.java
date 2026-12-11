@@ -1,7 +1,7 @@
 package sham.utils;
 
-import edu.wpi.first.util.struct.Struct;
-import edu.wpi.first.util.struct.StructSerializable;
+import org.wpilib.util.struct.Struct;
+import org.wpilib.util.struct.StructSerializable;
 import java.nio.ByteBuffer;
 
 /** A type safe way of representing gear ratios keeping the context of the gear ratio in mind. */

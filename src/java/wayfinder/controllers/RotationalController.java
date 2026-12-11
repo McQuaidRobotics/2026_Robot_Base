@@ -1,7 +1,7 @@
 package wayfinder.controllers;
 
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.geometry.Rotation2d;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.math.geometry.Rotation2d;
 import wayfinder.controllers.Types.Constraints;
 import wayfinder.controllers.Types.Controller;
 import wayfinder.controllers.Types.State;
@@ -114,7 +114,7 @@ public abstract class RotationalController
             double ret = (kP * positionError) + (kD * errorOverTime) + setpoint.velocity();
             // ensure the feedback controller doesn't exceed the velocity constraints
             // (acceleration is harder to do and shouldn't really matter)
-            return MathUtil.clamp(ret, -constraints.maxVelocity(), constraints.maxVelocity());
+            return Math.clamp(ret, -constraints.maxVelocity(), constraints.maxVelocity());
         }
 
         public void reset(Rotation2d measurement, Double measurementVelo, Rotation2d target) {

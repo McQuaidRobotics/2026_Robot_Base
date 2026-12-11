@@ -1,34 +1,34 @@
 package sham.shamController.unitSafeControl;
 
-import static edu.wpi.first.units.Units.Meters;
-import static edu.wpi.first.units.Units.MetersPerSecond;
-import static edu.wpi.first.units.Units.Radian;
-import static edu.wpi.first.units.Units.Radians;
-import static edu.wpi.first.units.Units.RadiansPerSecond;
-import static edu.wpi.first.units.Units.Second;
+import static org.wpilib.units.Units.Meters;
+import static org.wpilib.units.Units.MetersPerSecond;
+import static org.wpilib.units.Units.Radian;
+import static org.wpilib.units.Units.Radians;
+import static org.wpilib.units.Units.RadiansPerSecond;
+import static org.wpilib.units.Units.Second;
 
-import edu.wpi.first.epilogue.logging.EpilogueBackend;
-import edu.wpi.first.math.Pair;
-import edu.wpi.first.units.AngleUnit;
-import edu.wpi.first.units.AngularAccelerationUnit;
-import edu.wpi.first.units.AngularVelocityUnit;
-import edu.wpi.first.units.DistanceUnit;
-import edu.wpi.first.units.LinearAccelerationUnit;
-import edu.wpi.first.units.LinearVelocityUnit;
-import edu.wpi.first.units.Measure;
-import edu.wpi.first.units.PerUnit;
-import edu.wpi.first.units.Unit;
-import edu.wpi.first.units.VelocityUnit;
-import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.units.measure.AngularVelocity;
-import edu.wpi.first.units.measure.Distance;
-import edu.wpi.first.units.measure.LinearVelocity;
-import edu.wpi.first.units.measure.Per;
+import org.wpilib.epilogue.logging.EpilogueBackend;
+import org.wpilib.math.util.Pair;
+import org.wpilib.units.AngleUnit;
+import org.wpilib.units.AngularAccelerationUnit;
+import org.wpilib.units.AngularVelocityUnit;
+import org.wpilib.units.DistanceUnit;
+import org.wpilib.units.LinearAccelerationUnit;
+import org.wpilib.units.LinearVelocityUnit;
+import org.wpilib.units.Measure;
+import org.wpilib.units.PerUnit;
+import org.wpilib.units.Unit;
+import org.wpilib.units.VelocityUnit;
+import org.wpilib.units.measure.Angle;
+import org.wpilib.units.measure.AngularVelocity;
+import org.wpilib.units.measure.Distance;
+import org.wpilib.units.measure.LinearVelocity;
+import org.wpilib.units.measure.Per;
 
 public class UnitFeedback {
     /** A PD controller that uses units to ensure that the controller is used correctly. */
     public static class PIDFeedback<O extends Unit, Q extends Unit> {
-        private final edu.wpi.first.math.controller.PIDController internalController;
+        private final org.wpilib.math.controller.PIDController internalController;
         private final O outputUnit;
         private final Q inputUnit;
 
@@ -36,7 +36,7 @@ public class UnitFeedback {
             outputUnit = kP.unit().numerator();
             inputUnit = kP.unit().denominator();
             internalController =
-                    new edu.wpi.first.math.controller.PIDController(
+                    new org.wpilib.math.controller.PIDController(
                             kP.baseUnitMagnitude(), kI.baseUnitMagnitude(), kD.baseUnitMagnitude());
         }
 

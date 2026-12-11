@@ -1,12 +1,12 @@
 package igknighters.commands;
 
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.wpilibj.AddressableLEDBuffer;
-import edu.wpi.first.wpilibj.AddressableLEDBufferView;
-import edu.wpi.first.wpilibj.LEDPattern;
-import edu.wpi.first.wpilibj.util.Color;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Commands;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.hardware.led.AddressableLEDBuffer;
+import org.wpilib.hardware.led.AddressableLEDBufferView;
+import org.wpilib.hardware.led.LEDPattern;
+import org.wpilib.util.Color;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.Commands;
 import igknighters.Robot;
 import igknighters.subsystems.led.Led;
 import igknighters.subsystems.led.LedUtil;
@@ -24,7 +24,7 @@ public class LEDCommands {
     /** Main run command using varargs to avoid list conversions. */
     public static Command run(Led led, LEDSection... sections) {
         final AddressableLEDBuffer slate = new AddressableLEDBuffer(led.pwm1.length);
-        final LEDPattern eraser = LEDPattern.solid(Color.kBlack);
+        final LEDPattern eraser = LEDPattern.solid(Color.BLACK);
 
         // 1. Pre-calculate static variables outside the execution loop
         int stripLength = led.pwm1.length / led.pwm1.numberOfStrips;
@@ -37,9 +37,9 @@ public class LEDCommands {
             int stripStart = section.index() * stripLength;
             int stripEnd = stripStart + stripLength - 1;
 
-            int startView = MathUtil.clamp(stripStart + section.offset(), stripStart, stripEnd);
+            int startView = Math.clamp(stripStart + section.offset(), stripStart, stripEnd);
             int endView =
-                    MathUtil.clamp(
+                    Math.clamp(
                             stripStart + section.offset() + section.length() - 1,
                             stripStart,
                             stripEnd);

@@ -1,6 +1,6 @@
 package monologue;
 
-import edu.wpi.first.util.datalog.DoubleLogEntry;
+import org.wpilib.util.datalog.DoubleLogEntry;
 
 public class TimeSensitiveLogger {
     public record TimestampedDouble(double value, double timestamp) {}

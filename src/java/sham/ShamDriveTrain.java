@@ -1,12 +1,12 @@
 package sham;
 
-import static edu.wpi.first.units.Units.Seconds;
+import static org.wpilib.units.Units.Seconds;
 
-import edu.wpi.first.epilogue.logging.EpilogueBackend;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Twist2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.util.struct.Struct;
+import org.wpilib.epilogue.logging.EpilogueBackend;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Twist2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.util.struct.Struct;
 import monologue.ProceduralStructGenerator;
 import org.dyn4j.collision.Filter;
 import org.dyn4j.geometry.Geometry;
@@ -104,16 +104,16 @@ public class ShamDriveTrain {
     }
 
     /**
-     * Sets the chassis's Speeds to the Given ChassisSpeeds.
+     * Sets the chassis's Speeds to the Given ChassisVelocities.
      *
      * <p>The robot does not accelerate smoothly to these speeds; instead, it jumps to the velocity
      * Instantaneously.
      *
-     * @param givenSpeeds the desired field-relative {@link ChassisSpeeds}
+     * @param givenSpeeds the desired field-relative {@link ChassisVelocities}
      */
-    public void setChassisWorldSpeeds(ChassisSpeeds givenSpeeds) {
+    public void setChassisWorldSpeeds(ChassisVelocities givenSpeeds) {
         chassis.setLinearVelocity(GeometryConvertor.toDyn4jLinearVelocity(givenSpeeds));
-        chassis.setAngularVelocity(givenSpeeds.omegaRadiansPerSecond);
+        chassis.setAngularVelocity(givenSpeeds.omega);
     }
 
     /**
@@ -121,7 +121,7 @@ public class ShamDriveTrain {
      *
      * <p><strong>Note:</strong> Do not use this method to simulate odometry! For a more realistic
      * odometry simulation, use a {@link ShamSwerve} together with a {@link
-     * edu.wpi.first.math.estimator.SwerveDrivePoseEstimator}.
+     * org.wpilib.math.estimator.SwerveDrivePoseEstimator}.
      *
      * @return a {@link Pose2d} object yielding the current world pose of the robot in the
      *     simulation
@@ -135,8 +135,8 @@ public class ShamDriveTrain {
      *
      * @return the actual chassis speeds in the simulation world, <strong>Field-Relative</strong>
      */
-    public ChassisSpeeds getChassisWorldSpeeds() {
-        return GeometryConvertor.toWpilibChassisSpeeds(
+    public ChassisVelocities getChassisWorldSpeeds() {
+        return GeometryConvertor.toWpilibChassisVelocities(
                 chassis.getLinearVelocity(), chassis.getAngularVelocity());
     }
 

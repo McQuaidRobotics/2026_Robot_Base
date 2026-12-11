@@ -1,27 +1,27 @@
 package igknighters.util.Merging;
 
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
+import org.wpilib.math.kinematics.ChassisVelocities;
 
 public class SpeedsMerger {
-    public static ChassisSpeeds simpleMerge(
-            ChassisSpeeds speeds1, ChassisSpeeds speeds2, double weight1, double weight2) {
-        return new ChassisSpeeds(
-                (speeds1.vxMetersPerSecond * weight1 + speeds2.vxMetersPerSecond * weight2)
+    public static ChassisVelocities simpleMerge(
+            ChassisVelocities speeds1, ChassisVelocities speeds2, double weight1, double weight2) {
+        return new ChassisVelocities(
+                (speeds1.vx * weight1 + speeds2.vx * weight2)
                         / (weight1 + weight2),
-                (speeds1.vyMetersPerSecond * weight1 + speeds2.vyMetersPerSecond * weight2)
+                (speeds1.vy * weight1 + speeds2.vy * weight2)
                         / (weight1 + weight2),
-                (speeds1.omegaRadiansPerSecond * weight1 + speeds2.omegaRadiansPerSecond * weight2)
+                (speeds1.omega * weight1 + speeds2.omega * weight2)
                         / (weight1 + weight2));
     }
 
-    public static ChassisSpeeds trustedMerge(ChassisSpeeds speeds1, ChassisSpeeds speeds2) {
-        double vx1 = speeds1.vxMetersPerSecond;
-        double vy1 = speeds1.vyMetersPerSecond;
-        double omega1 = speeds1.omegaRadiansPerSecond;
+    public static ChassisVelocities trustedMerge(ChassisVelocities speeds1, ChassisVelocities speeds2) {
+        double vx1 = speeds1.vx;
+        double vy1 = speeds1.vy;
+        double omega1 = speeds1.omega;
 
-        double vx2 = speeds2.vxMetersPerSecond;
-        double vy2 = speeds2.vyMetersPerSecond;
-        double omega2 = speeds2.omegaRadiansPerSecond;
+        double vx2 = speeds2.vx;
+        double vy2 = speeds2.vy;
+        double omega2 = speeds2.omega;
 
         double dvx = vx1 - vx2;
         double dvy = vy1 - vy2;
@@ -32,6 +32,6 @@ public class SpeedsMerger {
         double modifierOmega = domega * Math.exp(-Math.abs(domega));
 
         // Simple trusted merge: give more weight to the first set of speeds
-        return new ChassisSpeeds(vx1 + modifierVx, vy1 + modifierVy, omega1 + modifierOmega);
+        return new ChassisVelocities(vx1 + modifierVx, vy1 + modifierVy, omega1 + modifierOmega);
     }
 }

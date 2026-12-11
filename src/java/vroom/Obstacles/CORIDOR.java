@@ -1,6 +1,6 @@
 package vroom.Obstacles;
 
-import edu.wpi.first.math.geometry.Translation2d;
+import org.wpilib.math.geometry.Translation2d;
 
 public class CORIDOR implements Obstacle {
     private final double x, y, width, height;

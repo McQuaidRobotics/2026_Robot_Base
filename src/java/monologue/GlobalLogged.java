@@ -1,11 +1,11 @@
 package monologue;
 
-import edu.wpi.first.networktables.NetworkTable;
-import edu.wpi.first.util.sendable.Sendable;
-import edu.wpi.first.util.struct.Struct;
-import edu.wpi.first.util.struct.StructSerializable;
-import edu.wpi.first.wpilibj.smartdashboard.Field2d;
-import edu.wpi.first.wpilibj.smartdashboard.Mechanism2d;
+import org.wpilib.networktables.NetworkTable;
+import org.wpilib.util.sendable.Sendable;
+import org.wpilib.util.struct.Struct;
+import org.wpilib.util.struct.StructSerializable;
+import org.wpilib.smartdashboard.Field2d;
+import org.wpilib.smartdashboard.Mechanism2d;
 import monologue.MonoSendableLayer.NtSendableCompat;
 
 /**

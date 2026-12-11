@@ -1,10 +1,10 @@
 package igknighters.util.plumbing;
 
-import edu.wpi.first.networktables.DoubleEntry;
-import edu.wpi.first.networktables.NetworkTableInstance;
-import edu.wpi.first.networktables.StructEntry;
-import edu.wpi.first.util.struct.Struct;
-import edu.wpi.first.util.struct.StructSerializable;
+import org.wpilib.networktables.DoubleEntry;
+import org.wpilib.networktables.NetworkTableInstance;
+import org.wpilib.networktables.StructEntry;
+import org.wpilib.util.struct.Struct;
+import org.wpilib.util.struct.StructSerializable;
 
 public class FudgeFactory {
     private static final String pathPrefix = "/Tunables/Fudge/";

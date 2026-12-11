@@ -1,23 +1,23 @@
 package igknighters.util.log;
 
-import static edu.wpi.first.units.Units.RPM;
+import static org.wpilib.units.Units.RPM;
 
 import com.ctre.phoenix6.hardware.TalonFX;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Rotation3d;
-import edu.wpi.first.math.geometry.Transform2d;
-import edu.wpi.first.math.geometry.Transform3d;
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.geometry.Translation3d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.math.kinematics.SwerveModulePosition;
-import edu.wpi.first.math.kinematics.SwerveModuleState;
-import edu.wpi.first.math.trajectory.Trajectory;
-import edu.wpi.first.units.measure.AngularVelocity;
-import edu.wpi.first.wpilibj.util.Color;
-import edu.wpi.first.wpilibj.util.Color8Bit;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Pose3d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Rotation3d;
+import org.wpilib.math.geometry.Transform2d;
+import org.wpilib.math.geometry.Transform3d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.geometry.Translation3d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.math.kinematics.SwerveModulePosition;
+import org.wpilib.math.kinematics.SwerveModuleState;
+import org.wpilib.math.trajectory.Trajectory;
+import org.wpilib.units.measure.AngularVelocity;
+import org.wpilib.util.Color;
+import org.wpilib.util.Color8Bit;
 import igknighters.constants.Conv;
 import org.littletonrobotics.junction.Logger;
 
@@ -57,7 +57,7 @@ public class Log {
         Logger.recordOutput(path, value);
     }
 
-    public static void log(String path, ChassisSpeeds[] value) {
+    public static void log(String path, ChassisVelocities[] value) {
         Logger.recordOutput(path, value);
     }
 
@@ -165,7 +165,7 @@ public class Log {
     // KINEMATICS & SWERVE
     // ==========================================
 
-    public static void log(String path, ChassisSpeeds value) {
+    public static void log(String path, ChassisVelocities value) {
         Logger.recordOutput(path, value);
     }
 

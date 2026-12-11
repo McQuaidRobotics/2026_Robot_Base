@@ -1,12 +1,12 @@
 package wayfinder.setpointGenerator;
 
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.math.kinematics.SwerveModuleState;
-import edu.wpi.first.util.struct.Struct;
-import edu.wpi.first.util.struct.StructSerializable;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.math.kinematics.SwerveModuleState;
+import org.wpilib.util.struct.Struct;
+import org.wpilib.util.struct.StructSerializable;
 import java.nio.ByteBuffer;
 import java.util.Arrays;
 import java.util.Optional;
@@ -149,10 +149,10 @@ class Util {
         return epsilonEquals(a, b, kEpsilon);
     }
 
-    static boolean epsilonEquals(ChassisSpeeds s1, ChassisSpeeds s2) {
-        return epsilonEquals(s1.vxMetersPerSecond, s2.vxMetersPerSecond)
-                && epsilonEquals(s1.vyMetersPerSecond, s2.vyMetersPerSecond)
-                && epsilonEquals(s1.omegaRadiansPerSecond, s2.omegaRadiansPerSecond);
+    static boolean epsilonEquals(ChassisVelocities s1, ChassisVelocities s2) {
+        return epsilonEquals(s1.vx, s2.vx)
+                && epsilonEquals(s1.vy, s2.vy)
+                && epsilonEquals(s1.omega, s2.omega);
     }
 
     /**
@@ -262,9 +262,9 @@ class Util {
         public void applyModuleState(SwerveModuleState state) {
             cos = state.angle.getCos();
             sin = state.angle.getSin();
-            vx = cos * state.speedMetersPerSecond;
-            vy = sin * state.speedMetersPerSecond;
-            if (state.speedMetersPerSecond < 0.0) {
+            vx = cos * state.velocity;
+            vy = sin * state.velocity;
+            if (state.velocity < 0.0) {
                 applyRotation(Rotation2d.k180deg.getCos(), Rotation2d.k180deg.getSin());
             }
         }
@@ -295,7 +295,7 @@ class Util {
         public boolean needToSteer = true;
         public double minS, dt;
         public double dx, dy, dtheta;
-        public ChassisSpeeds prevSpeeds, desiredSpeeds;
+        public ChassisVelocities prevSpeeds, desiredSpeeds;
         public double inputVoltage;
         @IgnoreStructField public Optional<ChassisConstraints> constraintsOpt;
 
@@ -308,7 +308,7 @@ class Util {
         @IgnoreStructField public Rotation2d[] steeringOverride;
 
         public LocalVars() {
-            desiredSpeeds = prevSpeeds = new ChassisSpeeds();
+            desiredSpeeds = prevSpeeds = new ChassisVelocities();
             prev = new LocalVectors[NUM_MODULES];
             desired = new LocalVectors[NUM_MODULES];
             steeringOverride = new Rotation2d[NUM_MODULES];
@@ -334,38 +334,38 @@ class Util {
         public static final Struct<LocalVars> struct = structVars;
     }
 
-    static ChassisSpeeds constrainSpeeds(
+    static ChassisVelocities constrainSpeeds(
             FieldSpeeds prevSpeeds,
             FieldSpeeds desiredSpeeds,
             Rotation2d heading,
             ChassisConstraints constraints,
             final double dt) {
-        final ChassisSpeeds output = new ChassisSpeeds();
+        final ChassisVelocities output = new ChassisVelocities();
 
         final double aX = (desiredSpeeds.vx() - prevSpeeds.vx()) / dt;
         final double aY = (desiredSpeeds.vy() - prevSpeeds.vy()) / dt;
         final double alpha = (desiredSpeeds.omega() - prevSpeeds.omega()) / dt;
 
         // constrain omega by max acceleration
-        output.omegaRadiansPerSecond =
+        output.omega =
                 prevSpeeds.omega()
-                        + MathUtil.clamp(
+                        + Math.clamp(
                                         alpha,
                                         -constraints.rotation().maxAcceleration(),
                                         constraints.rotation().maxAcceleration())
                                 * dt;
         // constrain omega by max velocity
-        output.omegaRadiansPerSecond =
-                MathUtil.clamp(
-                        output.omegaRadiansPerSecond,
+        output.omega =
+                Math.clamp(
+                        output.omega,
                         -constraints.rotation().maxVelocity(),
                         constraints.rotation().maxVelocity());
-        output.omegaRadiansPerSecond = desiredSpeeds.omega();
+        output.omega = desiredSpeeds.omega();
 
         if (epsilonEquals(aX, 0.0) && epsilonEquals(aY, 0.0)) {
-            output.vxMetersPerSecond = desiredSpeeds.vx();
-            output.vyMetersPerSecond = desiredSpeeds.vy();
-            return ChassisSpeeds.fromFieldRelativeSpeeds(output, heading);
+            output.vx = desiredSpeeds.vx();
+            output.vy = desiredSpeeds.vy();
+            return ChassisVelocities.fromFieldRelativeSpeeds(output, heading);
         }
 
         // constrain translation by max acceleration
@@ -375,31 +375,31 @@ class Util {
         if (aMag > aMax) {
             final double stepX = Math.cos(aDir) * aMax * dt;
             final double stepY = Math.sin(aDir) * aMax * dt;
-            output.vxMetersPerSecond = prevSpeeds.vx() + stepX;
-            output.vyMetersPerSecond = prevSpeeds.vy() + stepY;
+            output.vx = prevSpeeds.vx() + stepX;
+            output.vy = prevSpeeds.vy() + stepY;
         } else {
-            output.vxMetersPerSecond = desiredSpeeds.vx();
-            output.vyMetersPerSecond = desiredSpeeds.vy();
+            output.vx = desiredSpeeds.vx();
+            output.vy = desiredSpeeds.vy();
         }
         // constrain translation by max velocity
-        final double vMag = Math.hypot(output.vxMetersPerSecond, output.vyMetersPerSecond);
+        final double vMag = Math.hypot(output.vx, output.vy);
         if (vMag > constraints.translation().maxVelocity()) {
-            double vDir = Math.atan2(output.vyMetersPerSecond, output.vxMetersPerSecond);
-            output.vxMetersPerSecond = Math.cos(vDir) * constraints.translation().maxVelocity();
-            output.vyMetersPerSecond = Math.sin(vDir) * constraints.translation().maxVelocity();
+            double vDir = Math.atan2(output.vy, output.vx);
+            output.vx = Math.cos(vDir) * constraints.translation().maxVelocity();
+            output.vy = Math.sin(vDir) * constraints.translation().maxVelocity();
         }
 
-        return ChassisSpeeds.fromFieldRelativeSpeeds(output, heading);
+        return ChassisVelocities.fromFieldRelativeSpeeds(output, heading);
     }
 
-    // private static void mutateToRobotRelative(ChassisSpeeds speeds, Rotation2d robotAngle) {
+    // private static void mutateToRobotRelative(ChassisVelocities speeds, Rotation2d robotAngle) {
     //   double newVX =
-    //       speeds.vxMetersPerSecond * robotAngle.getCos()
-    //           - speeds.vyMetersPerSecond * robotAngle.getSin();
+    //       speeds.vx * robotAngle.getCos()
+    //           - speeds.vy * robotAngle.getSin();
     //   double newVY =
-    //       speeds.vxMetersPerSecond * robotAngle.getSin()
-    //           + speeds.vyMetersPerSecond * robotAngle.getCos();
-    //   speeds.vxMetersPerSecond = newVX;
-    //   speeds.vyMetersPerSecond = newVY;
+    //       speeds.vx * robotAngle.getSin()
+    //           + speeds.vy * robotAngle.getCos();
+    //   speeds.vx = newVX;
+    //   speeds.vy = newVY;
     // }
 }

@@ -1,12 +1,12 @@
 package wayfinder.poseEst;
 
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.geometry.Twist2d;
-import edu.wpi.first.math.kinematics.Kinematics;
-import edu.wpi.first.wpilibj.Timer;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.geometry.Twist2d;
+import org.wpilib.math.kinematics.Kinematics;
+import org.wpilib.system.Timer;
 import java.util.Optional;
 import java.util.TreeMap;
 
@@ -14,9 +14,9 @@ public class TwistyPoseEst {
     public record VisionScalars(
             double thresholdForTheta, double thetaScalar, double translationScalar) {
         public VisionScalars {
-            thresholdForTheta = MathUtil.clamp(thresholdForTheta, 0.0, 1.0);
-            thetaScalar = MathUtil.clamp(thetaScalar, 0.0, 1.0);
-            translationScalar = MathUtil.clamp(translationScalar, 0.0, 1.0);
+            thresholdForTheta = Math.clamp(thresholdForTheta, 0.0, 1.0);
+            thetaScalar = Math.clamp(thetaScalar, 0.0, 1.0);
+            translationScalar = Math.clamp(translationScalar, 0.0, 1.0);
         }
     }
 
@@ -107,8 +107,8 @@ public class TwistyPoseEst {
         samples.clear();
         prevGyroAngle = null;
         samples.put(
-                Timer.getFPGATimestamp(),
-                new TimestampedTwist2d(0.0, 0.0, 0.0, Timer.getFPGATimestamp()));
+                Timer.getTimestamp(),
+                new TimestampedTwist2d(0.0, 0.0, 0.0, Timer.getTimestamp()));
     }
 
     private PrimitivePose poseAtTimestampPrimitive(double timestamp) {
@@ -127,7 +127,7 @@ public class TwistyPoseEst {
     }
 
     public void prune(double maxAge) {
-        final double pruneBefore = Timer.getFPGATimestamp() - maxAge;
+        final double pruneBefore = Timer.getTimestamp() - maxAge;
         rootPose = poseAtTimestamp(pruneBefore);
         samples.values().removeIf(sample -> sample.timestamp < pruneBefore);
     }
@@ -154,7 +154,7 @@ public class TwistyPoseEst {
      */
     public void addVisionSample(
             VisionScalars scalars, Pose2d pose, double timestamp, double weight) {
-        weight = MathUtil.clamp(weight, 0.0, 1.0);
+        weight = Math.clamp(weight, 0.0, 1.0);
         if (timestamp < oldestTimestamp()) {
             return;
         }
@@ -180,7 +180,7 @@ public class TwistyPoseEst {
         if (timestamp < oldestTimestamp()) {
             return;
         }
-        weight = MathUtil.clamp(weight, 0.0, 1.0);
+        weight = Math.clamp(weight, 0.0, 1.0);
         if (prevWheelPositions == null || prevGyroAngle == null) {
             prevWheelPositions = wheelPositions;
             prevGyroAngle = gyroAngle;
@@ -199,14 +199,14 @@ public class TwistyPoseEst {
     }
 
     public Pose2d getEstimatedPose() {
-        return poseAtTimestamp(Timer.getFPGATimestamp());
+        return poseAtTimestamp(Timer.getTimestamp());
     }
 
     public Optional<Pose2d> getEstimatedPoseFromPast(double secondsAgo) {
-        double timestamp = Timer.getFPGATimestamp() - secondsAgo;
+        double timestamp = Timer.getTimestamp() - secondsAgo;
         if (timestamp < oldestTimestamp()) {
             return Optional.empty();
         }
-        return Optional.of(poseAtTimestamp(Timer.getFPGATimestamp() - secondsAgo));
+        return Optional.of(poseAtTimestamp(Timer.getTimestamp() - secondsAgo));
     }
 }

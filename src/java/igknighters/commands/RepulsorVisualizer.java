@@ -1,11 +1,11 @@
 package igknighters.commands;
 
-import edu.wpi.first.wpilibj.smartdashboard.Mechanism2d;
-import edu.wpi.first.wpilibj.smartdashboard.MechanismLigament2d;
-import edu.wpi.first.wpilibj.smartdashboard.MechanismRoot2d;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj.util.Color;
-import edu.wpi.first.wpilibj.util.Color8Bit;
+import org.wpilib.smartdashboard.Mechanism2d;
+import org.wpilib.smartdashboard.MechanismLigament2d;
+import org.wpilib.smartdashboard.MechanismRoot2d;
+import org.wpilib.smartdashboard.SmartDashboard;
+import org.wpilib.util.Color;
+import org.wpilib.util.Color8Bit;
 import igknighters.Robot;
 import igknighters.util.log.Log;
 
@@ -15,16 +15,16 @@ public class RepulsorVisualizer {
     private static final MechanismLigament2d goalLigament =
             repulse.append(
                     new MechanismLigament2d(
-                            "GOAL_LIGAMENT", .3, 0.0, 10, new Color8Bit(Color.kAqua)));
+                            "GOAL_LIGAMENT", .3, 0.0, 10, new Color8Bit(Color.AQUA)));
     private static final MechanismLigament2d repulseLigament =
             repulse.append(
                     new MechanismLigament2d(
-                            "REPULSE_LIGAMENT", .3, 0.0, 10, new Color8Bit(Color.kDarkSalmon)));
+                            "REPULSE_LIGAMENT", .3, 0.0, 10, new Color8Bit(Color.DARK_SALMON)));
 
     private double yGoal = 0.0;
 
     public RepulsorVisualizer() {
-        repulsor.setBackgroundColor(new Color8Bit(Color.kBlack));
+        repulsor.setBackgroundColor(new Color8Bit(Color.BLACK));
         SmartDashboard.putData("Visualizer/Repulsor Visualizer", repulsor);
     }
 

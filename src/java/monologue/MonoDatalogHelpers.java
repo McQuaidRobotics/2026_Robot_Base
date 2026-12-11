@@ -1,11 +1,15 @@
 package monologue;
 
-import edu.wpi.first.util.datalog.DataLogBackgroundWriter;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.Filesystem;
-import edu.wpi.first.wpilibj.RobotBase;
-import edu.wpi.first.wpilibj.RobotController;
-import edu.wpi.first.wpilibj.RuntimeType;
+import org.wpilib.util.datalog.DataLogBackgroundWriter;
+import org.wpilib.driverstation.MatchState;
+import org.wpilib.driverstation.RobotState;
+import org.wpilib.driverstation.Alliance;
+import org.wpilib.driverstation.MatchType;
+import org.wpilib.driverstation.DriverStationErrors;
+import org.wpilib.system.Filesystem;
+import org.wpilib.framework.RobotBase;
+import org.wpilib.system.RobotController;
+import org.wpilib.system.RuntimeType;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -47,7 +51,7 @@ public class MonoDatalogHelpers {
                 // ignored
             }
             if (RobotBase.getRuntimeType() == RuntimeType.kRoboRIO) {
-                DriverStation.reportWarning(
+                DriverStationErrors.reportWarning(
                         "DataLogManager: Logging to RoboRIO 1 internal storage is not recommended!"
                                 + " Plug in a FAT32 formatted flash drive!",
                         false);
@@ -81,7 +85,7 @@ public class MonoDatalogHelpers {
     static void updateLogName(DataLogBackgroundWriter log, DriverStationState dss) {
         if (!dss.dsRenamed) {
             // track DS attach
-            if (DriverStation.isDSAttached()) {
+            if (RobotState.isDSAttached()) {
                 dss.dsAttachCount++;
             } else {
                 dss.dsAttachCount = 0;
@@ -99,7 +103,7 @@ public class MonoDatalogHelpers {
 
         if (!dss.fmsRenamed) {
             // track FMS attach
-            if (DriverStation.isFMSAttached()) {
+            if (RobotState.isFMSAttached()) {
                 dss.fmsAttachCount++;
             } else {
                 dss.fmsAttachCount = 0;
@@ -107,8 +111,8 @@ public class MonoDatalogHelpers {
             if (dss.fmsAttachCount > 250) { // 5 seconds
                 // match info comes through TCP, so we need to double-check we've
                 // actually received it
-                DriverStation.MatchType matchType = DriverStation.getMatchType();
-                if (matchType != DriverStation.MatchType.None) {
+                MatchType matchType = MatchState.getMatchType();
+                if (matchType != MatchType.NONE) {
                     // rename per match info
                     char matchTypeChar =
                             switch (matchType) {
@@ -121,10 +125,10 @@ public class MonoDatalogHelpers {
                             "MONO_"
                                     + m_timeFormatter.format(LocalDateTime.now(utc))
                                     + "_"
-                                    + DriverStation.getEventName()
+                                    + MatchState.getEventName()
                                     + "_"
                                     + matchTypeChar
-                                    + DriverStation.getMatchNumber()
+                                    + MatchState.getMatchNumber()
                                     + ".wpilog");
                     dss.fmsRenamed = true;
                     dss.dsRenamed = true; // don't override FMS rename

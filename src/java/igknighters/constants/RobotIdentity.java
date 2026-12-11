@@ -1,6 +1,6 @@
 package igknighters.constants;
 
-import edu.wpi.first.wpilibj.RobotController;
+import org.wpilib.system.RobotController;
 
 public class RobotIdentity {
 

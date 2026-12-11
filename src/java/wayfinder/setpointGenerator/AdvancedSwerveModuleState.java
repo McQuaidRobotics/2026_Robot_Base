@@ -1,8 +1,8 @@
 package wayfinder.setpointGenerator;
 
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.kinematics.SwerveModuleState;
-import edu.wpi.first.util.struct.Struct;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.kinematics.SwerveModuleState;
+import org.wpilib.util.struct.Struct;
 
 public class AdvancedSwerveModuleState extends SwerveModuleState {
     public double steerVelocity;
@@ -18,6 +18,6 @@ public class AdvancedSwerveModuleState extends SwerveModuleState {
     public static final Struct<SwerveModuleState> struct = SwerveModuleState.struct;
 
     public static AdvancedSwerveModuleState fromBase(SwerveModuleState base) {
-        return new AdvancedSwerveModuleState(base.speedMetersPerSecond, base.angle, 0.0);
+        return new AdvancedSwerveModuleState(base.velocity, base.angle, 0.0);
     }
 }

@@ -6,13 +6,17 @@ package igknighters;
 
 import choreo.auto.AutoChooser;
 import choreo.auto.AutoFactory;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.util.Units;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.DriverStation.Alliance;
-import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.CommandScheduler;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.util.Units;
+import org.wpilib.driverstation.MatchState;
+import org.wpilib.driverstation.RobotState;
+import org.wpilib.driverstation.Alliance;
+import org.wpilib.driverstation.MatchType;
+import org.wpilib.driverstation.DriverStationErrors;
+import org.wpilib.driverstation.Alliance;
+import org.wpilib.smartdashboard.SmartDashboard;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.CommandScheduler;
 import igknighters.commands.teleop.TeleopSwerveWithDetune;
 import igknighters.constants.DrivingSharedState;
 import igknighters.constants.FirstBotConsts;
@@ -233,7 +237,7 @@ public class Robot extends LoggedRobot {
         if (kUseLimelight) {
             var driveState = subsystems.swerve.getState();
             double headingDeg = driveState.Pose.getRotation().getDegrees();
-            double omegaRps = Units.radiansToRotations(driveState.Speeds.omegaRadiansPerSecond);
+            double omegaRps = Units.radiansToRotations(driveState.Speeds.omega);
             Pose2d currentPose =
                     subsystems.vision.getRobotPoseFromVision(headingDeg, omegaRps, 0, 0, 0, 0);
 
@@ -317,7 +321,7 @@ public class Robot extends LoggedRobot {
     public void teleopExit() {}
 
     @Override
-    public void testInit() {
+    public void utilityInit() {
         CommandScheduler.getInstance().cancelAll();
         Command autoCommand = testChooser.selectedCommand();
         if (autoCommand != null) {
@@ -326,20 +330,20 @@ public class Robot extends LoggedRobot {
     }
 
     @Override
-    public void testPeriodic() {}
+    public void utilityPeriodic() {}
 
     @Override
-    public void testExit() {}
+    public void utilityExit() {}
 
     public static boolean isRobotTest() {
-        return DriverStation.isTestEnabled();
+        return RobotState.isUtilityEnabled();
     }
 
     public static boolean isBlue() {
-        Optional<Alliance> ally = DriverStation.getAlliance();
+        Optional<Alliance> ally = MatchState.getAlliance();
 
         if (ally.isPresent()) {
-            return ally.get() == Alliance.Blue;
+            return ally.get() == Alliance.BLUE;
         } else {
             // Default to blue if alliance is unknown (e.g., in simulation without alliance set)
             // Log this so we know why things might be going to the blue side.

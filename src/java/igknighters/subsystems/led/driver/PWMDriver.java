@@ -1,7 +1,7 @@
 package igknighters.subsystems.led.driver;
 
-import edu.wpi.first.wpilibj.AddressableLED;
-import edu.wpi.first.wpilibj.AddressableLEDBuffer;
+import org.wpilib.hardware.led.AddressableLED;
+import org.wpilib.hardware.led.AddressableLEDBuffer;
 import igknighters.Robot;
 import igknighters.util.log.Log;
 import monologue.Logged;

@@ -1,10 +1,10 @@
 package igknighters.commands.teleop;
 
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.util.struct.Struct;
-import edu.wpi.first.util.struct.StructSerializable;
-import edu.wpi.first.wpilibj2.command.Command;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.util.struct.Struct;
+import org.wpilib.util.struct.StructSerializable;
+import org.wpilib.command2.Command;
 import igknighters.Robot;
 import igknighters.commands.Repulsor;
 import igknighters.commands.Repulsor.obstacle;
@@ -66,7 +66,7 @@ public class TeleopSwerveJoystickRepulsor extends Command {
         double rawMagnitude = solveJoystickDiagonalDelta(rawX, rawY);
         double XRepulse = Repulsor.getXRepulse(swerve.getState().Pose, obstacles) * repulseMod;
         double YRepulse = Repulsor.getYRepulse(swerve.getState().Pose, obstacles) * repulseMod;
-        rawMagnitude = MathUtil.clamp(rawMagnitude, -1, 1);
+        rawMagnitude = Math.clamp(rawMagnitude, -1, 1);
         double magnitude =
                 ControllerConstants.TELEOP_TRANSLATION_AXIS_CURVE.lerpKeepSign(rawMagnitude);
         if (demo) magnitude *= translationMod.value();
@@ -104,7 +104,7 @@ public class TeleopSwerveJoystickRepulsor extends Command {
         double rawY = rawRotationYSup.getAsDouble();
         double angle = Math.atan2(rawY, rawX);
         double rawMagnitude = Math.hypot(rawX, rawY);
-        rawMagnitude = MathUtil.clamp(rawMagnitude, -1, 1);
+        rawMagnitude = Math.clamp(rawMagnitude, -1, 1);
         double magnitude =
                 ControllerConstants.TELEOP_ROTATION_AXIS_CURVE.lerpKeepSign(rawMagnitude);
         if (demo) magnitude *= rotationMod.value();

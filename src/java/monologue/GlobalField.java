@@ -1,7 +1,7 @@
 package monologue;
 
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.wpilibj.smartdashboard.Field2d;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.smartdashboard.Field2d;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 

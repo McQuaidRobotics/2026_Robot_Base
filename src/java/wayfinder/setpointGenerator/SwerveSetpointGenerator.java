@@ -2,15 +2,15 @@ package wayfinder.setpointGenerator;
 
 import static wayfinder.setpointGenerator.Util.*;
 
-import edu.wpi.first.epilogue.logging.EpilogueBackend;
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
-import edu.wpi.first.math.kinematics.SwerveModuleState;
-import edu.wpi.first.math.system.plant.DCMotor;
-import edu.wpi.first.wpilibj.RobotController;
+import org.wpilib.epilogue.logging.EpilogueBackend;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.math.kinematics.SwerveDriveKinematics;
+import org.wpilib.math.kinematics.SwerveModuleState;
+import org.wpilib.math.system.DCMotor;
+import org.wpilib.system.RobotController;
 import java.util.Optional;
 import wayfinder.controllers.Types.ChassisConstraints;
 import wayfinder.setpointGenerator.Util.LocalVars;
@@ -28,7 +28,7 @@ import wpilibExt.Speeds.RobotSpeeds;
  * forces acting on a module's wheel from exceeding the force of friction.
  */
 public class SwerveSetpointGenerator {
-    private static final ChassisSpeeds ZERO_SPEEDS = new ChassisSpeeds();
+    private static final ChassisVelocities ZERO_SPEEDS = new ChassisVelocities();
 
     private static final int NUM_MODULES = Util.NUM_MODULES;
 
@@ -86,7 +86,7 @@ public class SwerveSetpointGenerator {
     private final LocalVars VARS_TEMPLATE = new LocalVars();
 
     /**
-     * Generate a new setpoint. Note: Do not discretize ChassisSpeeds passed into or returned from
+     * Generate a new setpoint. Note: Do not discretize ChassisVelocities passed into or returned from
      * this method. This method will discretize the speeds for you.
      *
      * @param prevSetpoint The previous setpoint motion. Normally, you'd pass in the previous
@@ -112,7 +112,7 @@ public class SwerveSetpointGenerator {
         double maxSpeed = maxDriveVelocityMPS * Math.min(1, inputVoltage / 12);
 
         // Limit the max velocities in desired state based on constraints
-        ChassisSpeeds desiredRobotRelativeSpeeds;
+        ChassisVelocities desiredRobotRelativeSpeeds;
         if (constraintsOpt.isPresent()) {
             desiredRobotRelativeSpeeds =
                     Util.constrainSpeeds(
@@ -130,7 +130,7 @@ public class SwerveSetpointGenerator {
                 kinematics.toSwerveModuleStates(desiredRobotRelativeSpeeds);
         // Make sure desiredState respects velocity limits.
         SwerveDriveKinematics.desaturateWheelSpeeds(desiredModuleStates, maxSpeed);
-        desiredRobotRelativeSpeeds = kinematics.toChassisSpeeds(desiredModuleStates);
+        desiredRobotRelativeSpeeds = kinematics.toChassisVelocities(desiredModuleStates);
         for (int m = 0; m < NUM_MODULES; m++) {
             desiredModuleStates[m].optimize(prevSetpoint.moduleStates()[m].angle);
         }
@@ -158,12 +158,12 @@ public class SwerveSetpointGenerator {
         solveDriving(vars);
         logger.log("postSolveDriving", vars, LocalVars.struct);
 
-        ChassisSpeeds retSpeeds =
-                ChassisSpeeds.discretize(
-                        new ChassisSpeeds(
-                                vars.prevSpeeds.vxMetersPerSecond + vars.minS * vars.dx,
-                                vars.prevSpeeds.vyMetersPerSecond + vars.minS * vars.dy,
-                                vars.prevSpeeds.omegaRadiansPerSecond + vars.minS * vars.dtheta),
+        ChassisVelocities retSpeeds =
+                ChassisVelocities.discretize(
+                        new ChassisVelocities(
+                                vars.prevSpeeds.vx + vars.minS * vars.dx,
+                                vars.prevSpeeds.vy + vars.minS * vars.dy,
+                                vars.prevSpeeds.omega + vars.minS * vars.dtheta),
                         dt);
 
         final SwerveModuleState[] retStates = kinematics.toSwerveModuleStates(retSpeeds);
@@ -178,7 +178,7 @@ public class SwerveSetpointGenerator {
                                 .unaryMinus()
                                 .rotateBy(vars.steeringOverride[m])
                                 .getRadians())) {
-                    retStates[m].speedMetersPerSecond *= -1.0;
+                    retStates[m].velocity *= -1.0;
                 }
                 retStates[m].angle = vars.steeringOverride[m];
             }
@@ -188,14 +188,14 @@ public class SwerveSetpointGenerator {
                             retStates[m].angle.getRadians());
             if (shouldFlipHeading(deltaRotation)) {
                 retStates[m].angle = retStates[m].angle.rotateBy(Rotation2d.k180deg);
-                retStates[m].speedMetersPerSecond *= -1.0;
+                retStates[m].velocity *= -1.0;
             }
             final double deltaVelocity =
-                    retStates[m].speedMetersPerSecond
-                            - vars.prevModuleStates[m].speedMetersPerSecond;
+                    retStates[m].velocity
+                            - vars.prevModuleStates[m].velocity;
             outputStates[m] =
                     new AdvancedSwerveModuleState(
-                            retStates[m].speedMetersPerSecond,
+                            retStates[m].velocity,
                             retStates[m].angle,
                             deltaVelocity / dt);
         }
@@ -220,7 +220,7 @@ public class SwerveSetpointGenerator {
         }
 
         return new SwerveSetpoint(
-                Speeds.fromRobotRelative(kinematics.toChassisSpeeds(desiredModuleStates)),
+                Speeds.fromRobotRelative(kinematics.toChassisVelocities(desiredModuleStates)),
                 outputStates,
                 heading);
     }
@@ -230,7 +230,7 @@ public class SwerveSetpointGenerator {
             vars.needToSteer = false;
             for (int m = 0; m < NUM_MODULES; m++) {
                 vars.desiredModuleStates[m].angle = vars.prevModuleStates[m].angle;
-                vars.desiredModuleStates[m].speedMetersPerSecond = 0.0;
+                vars.desiredModuleStates[m].velocity = 0.0;
             }
         }
     }
@@ -241,10 +241,10 @@ public class SwerveSetpointGenerator {
             vars.desired[m].applyModuleState(vars.desiredModuleStates[m]);
         }
 
-        vars.dx = vars.desiredSpeeds.vxMetersPerSecond - vars.prevSpeeds.vxMetersPerSecond;
-        vars.dy = vars.desiredSpeeds.vyMetersPerSecond - vars.prevSpeeds.vyMetersPerSecond;
+        vars.dx = vars.desiredSpeeds.vx - vars.prevSpeeds.vx;
+        vars.dy = vars.desiredSpeeds.vy - vars.prevSpeeds.vy;
         vars.dtheta =
-                vars.desiredSpeeds.omegaRadiansPerSecond - vars.prevSpeeds.omegaRadiansPerSecond;
+                vars.desiredSpeeds.omega - vars.prevSpeeds.omega;
     }
 
     private void solveSteering(LocalVars vars) {
@@ -265,11 +265,11 @@ public class SwerveSetpointGenerator {
 
             double maxThetaStep = vars.dt * maxSteerVelocityRadsPerSec;
 
-            if (epsilonEquals(vars.prevModuleStates[m].speedMetersPerSecond, 0.0)) {
+            if (epsilonEquals(vars.prevModuleStates[m].velocity, 0.0)) {
                 // If module is stopped, we know that we will need to move straight to the final
                 // steering
                 // angle, so limit based purely on rotation in place.
-                if (epsilonEquals(vars.desiredModuleStates[m].speedMetersPerSecond, 0.0)) {
+                if (epsilonEquals(vars.desiredModuleStates[m].velocity, 0.0)) {
                     // Goal angle doesn't matter. Just leave module at its current angle.
                     vars.steeringOverride[m] = vars.prevModuleStates[m].angle;
                     continue;
@@ -311,7 +311,7 @@ public class SwerveSetpointGenerator {
             double maxHeadingChange =
                     (vars.dt * wheelFrictionForce)
                             / ((massKg / NUM_MODULES)
-                                    * Math.abs(vars.prevModuleStates[m].speedMetersPerSecond));
+                                    * Math.abs(vars.prevModuleStates[m].velocity));
             maxThetaStep = Math.min(maxThetaStep, maxHeadingChange);
 
             double s =
@@ -339,7 +339,7 @@ public class SwerveSetpointGenerator {
                     driveMotor.getCurrent(
                             // the motor should account for the gear ratio
                             Math.abs(
-                                    vars.prevModuleStates[m].speedMetersPerSecond
+                                    vars.prevModuleStates[m].velocity
                                             / wheelRadiusMeters),
                             vars.inputVoltage,
                             driveSupplyCurrentLimitAmps,
@@ -349,7 +349,7 @@ public class SwerveSetpointGenerator {
                             driveMotor.getCurrent(
                                     // the motor should account for the gear ratio
                                     Math.abs(
-                                            vars.prevModuleStates[m].speedMetersPerSecond
+                                            vars.prevModuleStates[m].velocity
                                                     / wheelRadiusMeters),
                                     -vars.inputVoltage,
                                     driveSupplyCurrentLimitAmps,
@@ -357,8 +357,8 @@ public class SwerveSetpointGenerator {
             double forwardModuleTorque = driveMotor.getTorque(forwardCurrentDraw);
             double reverseModuleTorque = driveMotor.getTorque(reverseCurrentDraw);
 
-            double prevSpeed = vars.prevModuleStates[m].speedMetersPerSecond;
-            double desiredSpeed = vars.desiredModuleStates[m].speedMetersPerSecond;
+            double prevSpeed = vars.prevModuleStates[m].velocity;
+            double desiredSpeed = vars.desiredModuleStates[m].velocity;
 
             int forceSign;
             Rotation2d forceAngle = vars.prevModuleStates[m].angle;
@@ -419,15 +419,15 @@ public class SwerveSetpointGenerator {
                 linearMult = constraints.translation().maxAcceleration() / linearAccel;
             }
             chassisAngularAccel =
-                    MathUtil.clamp(
+                    Math.clamp(
                             chassisAngularAccel,
                             -constraints.rotation().maxAcceleration(),
                             constraints.rotation().maxAcceleration());
         }
 
         // Use kinematics to convert chassis accelerations to module accelerations
-        ChassisSpeeds chassisAccel =
-                new ChassisSpeeds(
+        ChassisVelocities chassisAccel =
+                new ChassisVelocities(
                         (chassisForceVec.getX() / massKg) * linearMult,
                         (chassisForceVec.getY() / massKg) * linearMult,
                         chassisAngularAccel);
@@ -439,7 +439,7 @@ public class SwerveSetpointGenerator {
                 break;
             }
 
-            double maxVelStep = Math.abs(accelStates[m].speedMetersPerSecond * vars.dt);
+            double maxVelStep = Math.abs(accelStates[m].velocity * vars.dt);
 
             double vxMinS = (vars.desired[m].vx - vars.prev[m].vx) * vars.minS + vars.prev[m].vx;
             double vyMinS = (vars.desired[m].vy - vars.prev[m].vy) * vars.minS + vars.prev[m].vy;

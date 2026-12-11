@@ -1,6 +1,6 @@
 package igknighters.constants;
 
-import edu.wpi.first.math.MathUtil;
+import org.wpilib.math.util.MathUtil;
 
 public class DrivingSharedState {
 
@@ -32,6 +32,6 @@ public class DrivingSharedState {
     }
 
     public void setDetune(double detune) {
-        this.detune = MathUtil.clamp(detune, 0, 1.0);
+        this.detune = Math.clamp(detune, 0, 1.0);
     }
 }

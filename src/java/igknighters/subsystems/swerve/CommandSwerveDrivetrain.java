@@ -1,7 +1,7 @@
 package igknighters.subsystems.swerve;
 
-import static edu.wpi.first.units.Units.Second;
-import static edu.wpi.first.units.Units.Volts;
+import static org.wpilib.units.Units.Second;
+import static org.wpilib.units.Units.Volts;
 
 import choreo.Choreo.TrajectoryLogger;
 import choreo.auto.AutoFactory;
@@ -11,20 +11,24 @@ import com.ctre.phoenix6.Utils;
 import com.ctre.phoenix6.swerve.SwerveDrivetrainConstants;
 import com.ctre.phoenix6.swerve.SwerveModuleConstants;
 import com.ctre.phoenix6.swerve.SwerveRequest;
-import edu.wpi.first.math.Matrix;
-import edu.wpi.first.math.controller.PIDController;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.numbers.N1;
-import edu.wpi.first.math.numbers.N3;
-import edu.wpi.first.wpilibj.DriverStation;
-import edu.wpi.first.wpilibj.DriverStation.Alliance;
-import edu.wpi.first.wpilibj.Notifier;
-import edu.wpi.first.wpilibj.RobotController;
-import edu.wpi.first.wpilibj2.command.Command;
-import edu.wpi.first.wpilibj2.command.Commands;
-import edu.wpi.first.wpilibj2.command.Subsystem;
-import edu.wpi.first.wpilibj2.command.sysid.SysIdRoutine;
+import org.wpilib.math.linalg.Matrix;
+import org.wpilib.math.controller.PIDController;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.numbers.N1;
+import org.wpilib.math.numbers.N3;
+import org.wpilib.driverstation.MatchState;
+import org.wpilib.driverstation.RobotState;
+import org.wpilib.driverstation.Alliance;
+import org.wpilib.driverstation.MatchType;
+import org.wpilib.driverstation.DriverStationErrors;
+import org.wpilib.driverstation.Alliance;
+import org.wpilib.system.Notifier;
+import org.wpilib.system.RobotController;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.Commands;
+import org.wpilib.command2.Subsystem;
+import org.wpilib.command2.sysid.SysIdRoutine;
 import igknighters.subsystems.swerve.swerveconstants.TunerSwerveDrivetrain;
 import java.util.function.Supplier;
 
@@ -256,10 +260,10 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain {
 
         var pose = getState().Pose;
 
-        var targetSpeeds = sample.getChassisSpeeds();
-        targetSpeeds.vxMetersPerSecond += m_pathXController.calculate(pose.getX(), sample.x);
-        targetSpeeds.vyMetersPerSecond += m_pathYController.calculate(pose.getY(), sample.y);
-        targetSpeeds.omegaRadiansPerSecond +=
+        var targetSpeeds = sample.getChassisVelocities();
+        targetSpeeds.vx += m_pathXController.calculate(pose.getX(), sample.x);
+        targetSpeeds.vy += m_pathYController.calculate(pose.getY(), sample.y);
+        targetSpeeds.omega +=
                 m_pathThetaController.calculate(pose.getRotation().getRadians(), sample.heading);
 
         setControl(
@@ -299,12 +303,12 @@ public class CommandSwerveDrivetrain extends TunerSwerveDrivetrain {
          * Otherwise, only check and apply the operator perspective if the DS is disabled.
          * This ensures driving behavior doesn't change until an explicit disable event occurs during testing.
          */
-        if (!m_hasAppliedOperatorPerspective || DriverStation.isDisabled()) {
-            DriverStation.getAlliance()
+        if (!m_hasAppliedOperatorPerspective || RobotState.isDisabled()) {
+            MatchState.getAlliance()
                     .ifPresent(
                             allianceColor -> {
                                 setOperatorPerspectiveForward(
-                                        allianceColor == Alliance.Red
+                                        allianceColor == Alliance.RED
                                                 ? kRedAlliancePerspectiveRotation
                                                 : kBlueAlliancePerspectiveRotation);
                                 m_hasAppliedOperatorPerspective = true;

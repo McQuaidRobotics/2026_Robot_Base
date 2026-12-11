@@ -3,12 +3,12 @@ package igknighters.util;
 import choreo.auto.AutoTrajectory;
 import choreo.trajectory.SwerveSample;
 import choreo.trajectory.Trajectory;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Pose3d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.wpilibj.Timer;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Pose3d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.system.Timer;
 import igknighters.Robot;
 import igknighters.subsystems.swerve.Swerve;
 import igknighters.util.Merging.PoseMerger;
@@ -43,7 +43,7 @@ public class RobotPosePredictor {
      * Returns the best possible velocity prediction based on current state. Automatically switches
      * to Auto speeds if a trajectory is active.
      */
-    public ChassisSpeeds getDynamicPredictedSpeeds() {
+    public ChassisVelocities getDynamicPredictedSpeeds() {
         if (swerve.getActiveTrajectory() != null) {
             return getPredictedAutoSpeeds(swerve);
         } else {
@@ -53,7 +53,7 @@ public class RobotPosePredictor {
 
     private static final int HISTORY_SIZE = 10;
 
-    public ChassisSpeeds[] veloHistory = new ChassisSpeeds[HISTORY_SIZE];
+    public ChassisVelocities[] veloHistory = new ChassisVelocities[HISTORY_SIZE];
     public double[] timestampHistory = new double[HISTORY_SIZE];
 
     // time in seconds to look-ahead
@@ -72,7 +72,7 @@ public class RobotPosePredictor {
 
     public RobotPosePredictor(Swerve swerve) {
         for (int i = 0; i < HISTORY_SIZE; i++) {
-            veloHistory[i] = new ChassisSpeeds(0, 0, 0);
+            veloHistory[i] = new ChassisVelocities(0, 0, 0);
         }
         this.swerve = swerve;
     }
@@ -85,15 +85,15 @@ public class RobotPosePredictor {
      */
     public void setVelocitiesAndPose() {
 
-        double now = Timer.getFPGATimestamp();
+        double now = Timer.getTimestamp();
         poseNow = swerve.getState().Pose;
-        ChassisSpeeds chassisSpeeds = swerve.getFieldRelativeSpeeds();
+        ChassisVelocities chassisSpeeds = swerve.getFieldRelativeSpeeds();
         accelerationsNow[0] = swerve.getXAcceleration();
         accelerationsNow[1] = swerve.getYAcceleration();
-        veloHistory[writeIndex].omegaRadiansPerSecond = swerve.getRotationalVelocity();
+        veloHistory[writeIndex].omega = swerve.getRotationalVelocity();
         // Write into circular buffer
-        veloHistory[writeIndex].vxMetersPerSecond = chassisSpeeds.vxMetersPerSecond;
-        veloHistory[writeIndex].vyMetersPerSecond = chassisSpeeds.vyMetersPerSecond;
+        veloHistory[writeIndex].vx = chassisSpeeds.vx;
+        veloHistory[writeIndex].vy = chassisSpeeds.vy;
         timestampHistory[writeIndex] = now;
         writeIndex = (writeIndex + 1) % HISTORY_SIZE;
         storedCount++;
@@ -127,16 +127,16 @@ public class RobotPosePredictor {
         double predictedRotAcc = getCalculatedRotAcceleration();
         predicted[0] =
                 currentPose[0]
-                        + veloHistory[latestIdx].vxMetersPerSecond * predTime
+                        + veloHistory[latestIdx].vx * predTime
                         + 1 / 2 * accelerationsNow[0] * Math.pow(predTime, 2);
         predicted[1] =
                 currentPose[1]
-                        + veloHistory[latestIdx].vyMetersPerSecond * predTime
+                        + veloHistory[latestIdx].vy * predTime
                         + 1 / 2 * accelerationsNow[1] * Math.pow(predTime, 2);
         // handle wrapping
         double predOmega =
                 currentPose[2]
-                        - veloHistory[latestIdx].omegaRadiansPerSecond * 0.08
+                        - veloHistory[latestIdx].omega * 0.08
                         - 1 / 2 * predictedRotAcc * Math.pow(0.08, 2);
 
         if (predOmega > Math.PI) {
@@ -152,22 +152,22 @@ public class RobotPosePredictor {
         return componentsToPose(predicted);
     }
 
-    public ChassisSpeeds getPredictedVelos() {
-        ChassisSpeeds predictedVelo = new ChassisSpeeds();
+    public ChassisVelocities getPredictedVelos() {
+        ChassisVelocities predictedVelo = new ChassisVelocities();
         int latestIdx = indexOfMax(timestampHistory);
         double predictedRotAcc = getCalculatedRotAcceleration();
-        predictedVelo.vxMetersPerSecond =
-                veloHistory[latestIdx].vxMetersPerSecond + accelerationsNow[0] * predTime;
-        predictedVelo.vyMetersPerSecond =
-                veloHistory[latestIdx].vyMetersPerSecond + accelerationsNow[1] * predTime;
-        predictedVelo.omegaRadiansPerSecond =
-                veloHistory[latestIdx].omegaRadiansPerSecond + predictedRotAcc * predTime;
+        predictedVelo.vx =
+                veloHistory[latestIdx].vx + accelerationsNow[0] * predTime;
+        predictedVelo.vy =
+                veloHistory[latestIdx].vy + accelerationsNow[1] * predTime;
+        predictedVelo.omega =
+                veloHistory[latestIdx].omega + predictedRotAcc * predTime;
 
         return predictedVelo;
     }
 
     public double getCalculatedRotAcceleration() {
-        ChassisSpeeds predictedAcc = new ChassisSpeeds();
+        ChassisVelocities predictedAcc = new ChassisVelocities();
         int latestIdx = indexOfMax(timestampHistory);
         int prevIdx = 0;
         if (latestIdx == 0) {
@@ -176,11 +176,11 @@ public class RobotPosePredictor {
             prevIdx = latestIdx - 1;
         }
         double dt = timestampHistory[latestIdx] - timestampHistory[prevIdx];
-        predictedAcc.omegaRadiansPerSecond =
-                (veloHistory[latestIdx].omegaRadiansPerSecond
-                                - veloHistory[prevIdx].omegaRadiansPerSecond)
+        predictedAcc.omega =
+                (veloHistory[latestIdx].omega
+                                - veloHistory[prevIdx].omega)
                         / dt;
-        return predictedAcc.omegaRadiansPerSecond;
+        return predictedAcc.omega;
     }
 
     // -------------------------------------------------------------------------
@@ -249,7 +249,7 @@ public class RobotPosePredictor {
     }
 
     /** Extracts the expected speeds from the active AutoTrajectory. */
-    public ChassisSpeeds getPredictedAutoSpeeds(Swerve swerve) {
+    public ChassisVelocities getPredictedAutoSpeeds(Swerve swerve) {
         AutoTrajectory activeTraj = swerve.getActiveTrajectory();
         if (activeTraj == null) return getPredictedVelos();
 
@@ -257,10 +257,10 @@ public class RobotPosePredictor {
         Optional<SwerveSample> futureSampleOptional =
                 trajectory.sampleAt(swerve.getAutoTime() + predTime, true);
 
-        ChassisSpeeds predictedSpeeds = getPredictedVelos();
+        ChassisVelocities predictedSpeeds = getPredictedVelos();
         if (futureSampleOptional.isPresent()) {
             return SpeedsMerger.trustedMerge(
-                    predictedSpeeds, futureSampleOptional.get().getChassisSpeeds());
+                    predictedSpeeds, futureSampleOptional.get().getChassisVelocities());
         } else {
             return getPredictedVelos();
         }

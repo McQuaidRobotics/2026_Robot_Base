@@ -1,15 +1,15 @@
 package igknighters.commands;
 
-import static edu.wpi.first.units.Units.RadiansPerSecond;
-import static edu.wpi.first.units.Units.RotationsPerSecond;
+import static org.wpilib.units.Units.RadiansPerSecond;
+import static org.wpilib.units.Units.RotationsPerSecond;
 
 import com.ctre.phoenix6.swerve.SwerveModule;
 import com.ctre.phoenix6.swerve.SwerveRequest;
-import edu.wpi.first.math.controller.PIDController;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.wpilibj.RobotController;
-import edu.wpi.first.wpilibj.Timer;
-import edu.wpi.first.wpilibj2.command.Command;
+import org.wpilib.math.controller.PIDController;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.system.RobotController;
+import org.wpilib.system.Timer;
+import org.wpilib.command2.Command;
 import igknighters.Robot;
 import igknighters.constants.Conv;
 import igknighters.constants.FieldConstants;
@@ -79,7 +79,7 @@ public class Repulsor {
                 xRepelForce = 0;
             }
         }
-        double deltaTime = Timer.getFPGATimestamp() * 1000 - currentTime;
+        double deltaTime = Timer.getTimestamp() * 1000 - currentTime;
 
         if (!Robot.consts.disableAllLogs()) {
             Log.log("ROBOT/Commands/repulsor/DeltaTime", deltaTime);
@@ -157,7 +157,7 @@ public class Repulsor {
                 }
             }
         }
-        double deltaTime = Timer.getFPGATimestamp() * 1000 - currentTime;
+        double deltaTime = Timer.getTimestamp() * 1000 - currentTime;
         if (!Robot.consts.disableAllLogs()) {
             Log.log("ROBOT/Commands/repulsor/DeltaTime", deltaTime);
         }
@@ -223,7 +223,7 @@ public class Repulsor {
                 }
             }
         }
-        double deltaTime = Timer.getFPGATimestamp() * 1000 - currentTime;
+        double deltaTime = Timer.getTimestamp() * 1000 - currentTime;
         if (!Robot.consts.disableAllLogs()) {
             Log.log("Commands/repulsor/DeltaTime", deltaTime);
         }

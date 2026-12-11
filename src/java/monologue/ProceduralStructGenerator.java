@@ -1,9 +1,9 @@
 package monologue;
 
-import edu.wpi.first.math.Pair;
-import edu.wpi.first.units.Measure;
-import edu.wpi.first.util.struct.Struct;
-import edu.wpi.first.util.struct.StructSerializable;
+import org.wpilib.math.util.Pair;
+import org.wpilib.units.Measure;
+import org.wpilib.util.struct.Struct;
+import org.wpilib.util.struct.StructSerializable;
 import java.lang.annotation.Documented;
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;

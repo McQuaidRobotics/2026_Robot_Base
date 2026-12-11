@@ -1,10 +1,10 @@
 package vroom;
 
-import edu.wpi.first.math.controller.PIDController;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.geometry.Translation2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
+import org.wpilib.math.controller.PIDController;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
 import java.util.ArrayList;
 import java.util.List;
 import org.littletonrobotics.junction.Logger;
@@ -155,7 +155,7 @@ public class PathPlanner {
         return path[path.length - 1].pose();
     }
 
-    public ChassisSpeeds calculateSpeeds(Pose2d currentPose, PathPoint[] path, double time) {
+    public ChassisVelocities calculateSpeeds(Pose2d currentPose, PathPoint[] path, double time) {
         // Get where we should be 0.1s in the future (Lookahead)
         Pose2d setpoint = getInterpolatedPose(path, time + 0.1);
 
@@ -172,7 +172,7 @@ public class PathPlanner {
         double xFF = direction.getCos() * velocity;
         double yFF = direction.getSin() * velocity;
 
-        return new ChassisSpeeds(
+        return new ChassisVelocities(
                 xFF + xFeedback,
                 yFF + yFeedback,
                 thetaController.calculate(

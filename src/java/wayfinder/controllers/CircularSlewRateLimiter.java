@@ -1,7 +1,7 @@
 package wayfinder.controllers;
 
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.wpilibj.Timer;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.system.Timer;
 
 public class CircularSlewRateLimiter {
     private double m_positiveRateLimit;
@@ -24,7 +24,7 @@ public class CircularSlewRateLimiter {
         m_positiveRateLimit = positiveRateLimit;
         m_negativeRateLimit = negativeRateLimit;
         m_prevVal = initialValue;
-        m_prevTime = Timer.getFPGATimestamp();
+        m_prevTime = Timer.getTimestamp();
     }
 
     /**
@@ -44,10 +44,10 @@ public class CircularSlewRateLimiter {
      * @return The filtered value, which will not change faster than the slew rate.
      */
     public double calculate(double input) {
-        double currentTime = Timer.getFPGATimestamp();
+        double currentTime = Timer.getTimestamp();
         double elapsedTime = currentTime - m_prevTime;
         m_prevVal +=
-                MathUtil.clamp(
+                Math.clamp(
                         MathUtil.angleModulus(input - m_prevVal),
                         m_negativeRateLimit * elapsedTime,
                         m_positiveRateLimit * elapsedTime);
@@ -80,6 +80,6 @@ public class CircularSlewRateLimiter {
      */
     public void reset(double value) {
         m_prevVal = value;
-        m_prevTime = Timer.getFPGATimestamp();
+        m_prevTime = Timer.getTimestamp();
     }
 }

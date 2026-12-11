@@ -1,18 +1,18 @@
 package wpilibExt;
 
-import static edu.wpi.first.units.Units.MetersPerSecond;
+import static org.wpilib.units.Units.MetersPerSecond;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.VecBuilder;
-import edu.wpi.first.math.Vector;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.interpolation.Interpolatable;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.math.numbers.N2;
-import edu.wpi.first.units.measure.LinearVelocity;
-import edu.wpi.first.util.struct.Struct;
-import edu.wpi.first.util.struct.StructSerializable;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.math.linalg.VecBuilder;
+import org.wpilib.math.linalg.Vector;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.interpolation.Interpolatable;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.math.numbers.N2;
+import org.wpilib.units.measure.LinearVelocity;
+import org.wpilib.util.struct.Struct;
+import org.wpilib.util.struct.StructSerializable;
 import java.nio.ByteBuffer;
 import java.util.Objects;
 
@@ -69,13 +69,13 @@ public class Velocity2d implements Interpolatable<Velocity2d>, StructSerializabl
     }
 
     /**
-     * Constructs a Velocity2d from the xy components of the provided {@link ChassisSpeeds}.
+     * Constructs a Velocity2d from the xy components of the provided {@link ChassisVelocities}.
      *
      * @param chassisSpeeds The chassis speeds to extract the velocity from.
      * @return The velocity of the chassis.
      */
-    public Velocity2d(ChassisSpeeds chassisSpeeds) {
-        this(chassisSpeeds.vxMetersPerSecond, chassisSpeeds.vyMetersPerSecond);
+    public Velocity2d(ChassisVelocities chassisSpeeds) {
+        this(chassisSpeeds.vx, chassisSpeeds.vy);
     }
 
     /**

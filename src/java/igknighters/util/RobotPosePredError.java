@@ -1,8 +1,8 @@
 package igknighters.util;
 
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.wpilibj.Timer;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.system.Timer;
 import igknighters.Robot;
 import igknighters.util.log.Log;
 
@@ -19,7 +19,7 @@ public class RobotPosePredError {
 
     public void logPose(Pose2d currentPose) {
         predictionHistory[writeIndex] = Robot.pose_pred.getDynamicPredictedPose();
-        timestampHistory[writeIndex] = Timer.getFPGATimestamp();
+        timestampHistory[writeIndex] = Timer.getTimestamp();
         if (writeIndex != 1) {
             writeIndex++;
         } else {

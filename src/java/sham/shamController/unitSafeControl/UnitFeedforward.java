@@ -1,27 +1,27 @@
 package sham.shamController.unitSafeControl;
 
-import static edu.wpi.first.units.Units.Amps;
-import static edu.wpi.first.units.Units.Meters;
-import static edu.wpi.first.units.Units.Radian;
-import static edu.wpi.first.units.Units.RadiansPerSecond;
-import static edu.wpi.first.units.Units.RadiansPerSecondPerSecond;
-import static edu.wpi.first.units.Units.Seconds;
-import static edu.wpi.first.units.Units.Volts;
+import static org.wpilib.units.Units.Amps;
+import static org.wpilib.units.Units.Meters;
+import static org.wpilib.units.Units.Radian;
+import static org.wpilib.units.Units.RadiansPerSecond;
+import static org.wpilib.units.Units.RadiansPerSecondPerSecond;
+import static org.wpilib.units.Units.Seconds;
+import static org.wpilib.units.Units.Volts;
 
-import edu.wpi.first.epilogue.logging.EpilogueBackend;
-import edu.wpi.first.units.AngleUnit;
-import edu.wpi.first.units.AngularAccelerationUnit;
-import edu.wpi.first.units.AngularVelocityUnit;
-import edu.wpi.first.units.CurrentUnit;
-import edu.wpi.first.units.Measure;
-import edu.wpi.first.units.PerUnit;
-import edu.wpi.first.units.Unit;
-import edu.wpi.first.units.VoltageUnit;
-import edu.wpi.first.units.measure.Angle;
-import edu.wpi.first.units.measure.AngularAcceleration;
-import edu.wpi.first.units.measure.AngularVelocity;
-import edu.wpi.first.units.measure.Per;
-import edu.wpi.first.units.measure.Time;
+import org.wpilib.epilogue.logging.EpilogueBackend;
+import org.wpilib.units.AngleUnit;
+import org.wpilib.units.AngularAccelerationUnit;
+import org.wpilib.units.AngularVelocityUnit;
+import org.wpilib.units.CurrentUnit;
+import org.wpilib.units.Measure;
+import org.wpilib.units.PerUnit;
+import org.wpilib.units.Unit;
+import org.wpilib.units.VoltageUnit;
+import org.wpilib.units.measure.Angle;
+import org.wpilib.units.measure.AngularAcceleration;
+import org.wpilib.units.measure.AngularVelocity;
+import org.wpilib.units.measure.Per;
+import org.wpilib.units.measure.Time;
 
 public sealed interface UnitFeedforward<O extends Unit> {
     public void logGains(EpilogueBackend logger);
@@ -49,7 +49,7 @@ public sealed interface UnitFeedforward<O extends Unit> {
     public Measure<O> calculateStatics(Angle position, double sign);
 
     public static final class SimpleFeedforward<O extends Unit> implements UnitFeedforward<O> {
-        private final edu.wpi.first.math.controller.SimpleMotorFeedforward internalFeedforward;
+        private final org.wpilib.math.controller.SimpleMotorFeedforward internalFeedforward;
         private final O outputUnit;
         final Measure<O> kS;
         final Per<O, AngularVelocityUnit> kV;
@@ -65,7 +65,7 @@ public sealed interface UnitFeedforward<O extends Unit> {
             this.kV = kV;
             this.kA = kA;
             internalFeedforward =
-                    new edu.wpi.first.math.controller.SimpleMotorFeedforward(
+                    new org.wpilib.math.controller.SimpleMotorFeedforward(
                             kS.baseUnitMagnitude(),
                             kV.in(PerUnit.combine(outputUnit, RadiansPerSecond)),
                             kA.in(PerUnit.combine(outputUnit, RadiansPerSecondPerSecond)),
@@ -134,7 +134,7 @@ public sealed interface UnitFeedforward<O extends Unit> {
     }
 
     public static final class ElevatorFeedforward<O extends Unit> implements UnitFeedforward<O> {
-        private final edu.wpi.first.math.controller.ElevatorFeedforward internalFeedforward;
+        private final org.wpilib.math.controller.ElevatorFeedforward internalFeedforward;
         private final O outputUnit;
         final Measure<O> kS, kG;
         final Per<O, AngularVelocityUnit> kV;
@@ -148,7 +148,7 @@ public sealed interface UnitFeedforward<O extends Unit> {
                 Time dt) {
             outputUnit = kS.baseUnit();
             internalFeedforward =
-                    new edu.wpi.first.math.controller.ElevatorFeedforward(
+                    new org.wpilib.math.controller.ElevatorFeedforward(
                             kS.baseUnitMagnitude(),
                             kG.baseUnitMagnitude(),
                             kV.in(PerUnit.combine(outputUnit, RadiansPerSecond)),
@@ -225,7 +225,7 @@ public sealed interface UnitFeedforward<O extends Unit> {
     }
 
     public static final class ArmFeedforward<O extends Unit> implements UnitFeedforward<O> {
-        private final edu.wpi.first.math.controller.ArmFeedforward internalFeedforward;
+        private final org.wpilib.math.controller.ArmFeedforward internalFeedforward;
         private final O outputUnit;
         final Measure<O> kS, kG;
         final Per<O, AngularVelocityUnit> kV;
@@ -239,7 +239,7 @@ public sealed interface UnitFeedforward<O extends Unit> {
                 Time dt) {
             outputUnit = kS.baseUnit();
             internalFeedforward =
-                    new edu.wpi.first.math.controller.ArmFeedforward(
+                    new org.wpilib.math.controller.ArmFeedforward(
                             kS.baseUnitMagnitude(),
                             kG.baseUnitMagnitude(),
                             kV.in(PerUnit.combine(outputUnit, RadiansPerSecond)),

@@ -1,16 +1,16 @@
 package wpilibExt;
 
-import static edu.wpi.first.units.Units.MetersPerSecond;
-import static edu.wpi.first.units.Units.RadiansPerSecond;
+import static org.wpilib.units.Units.MetersPerSecond;
+import static org.wpilib.units.Units.RadiansPerSecond;
 
-import edu.wpi.first.math.MathUtil;
-import edu.wpi.first.math.geometry.Pose2d;
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.units.measure.AngularVelocity;
-import edu.wpi.first.units.measure.LinearVelocity;
-import edu.wpi.first.util.struct.Struct;
-import edu.wpi.first.util.struct.StructSerializable;
+import org.wpilib.math.util.MathUtil;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.units.measure.AngularVelocity;
+import org.wpilib.units.measure.LinearVelocity;
+import org.wpilib.util.struct.Struct;
+import org.wpilib.util.struct.StructSerializable;
 import java.nio.ByteBuffer;
 import monologue.ProceduralStructGenerator;
 
@@ -53,8 +53,8 @@ public sealed interface Speeds extends StructSerializable {
         }
 
         @Override
-        public ChassisSpeeds toWpilib() {
-            return new ChassisSpeeds(vx, vy, omega);
+        public ChassisVelocities toWpilib() {
+            return new ChassisVelocities(vx, vy, omega);
         }
 
         public Rotation2d direction() {
@@ -130,8 +130,8 @@ public sealed interface Speeds extends StructSerializable {
         }
 
         @Override
-        public ChassisSpeeds toWpilib() {
-            return new ChassisSpeeds(vx, vy, omega);
+        public ChassisVelocities toWpilib() {
+            return new ChassisVelocities(vx, vy, omega);
         }
 
         public Rotation2d direction() {
@@ -176,21 +176,21 @@ public sealed interface Speeds extends StructSerializable {
         return new RobotSpeeds(vx, vy, omega);
     }
 
-    static RobotSpeeds fromRobotRelative(ChassisSpeeds speeds) {
+    static RobotSpeeds fromRobotRelative(ChassisVelocities speeds) {
         return new RobotSpeeds(
-                speeds.vxMetersPerSecond, speeds.vyMetersPerSecond, speeds.omegaRadiansPerSecond);
+                speeds.vx, speeds.vy, speeds.omega);
     }
 
-    static FieldSpeeds fromFieldRelative(ChassisSpeeds speeds) {
+    static FieldSpeeds fromFieldRelative(ChassisVelocities speeds) {
         return new FieldSpeeds(
-                speeds.vxMetersPerSecond, speeds.vyMetersPerSecond, speeds.omegaRadiansPerSecond);
+                speeds.vx, speeds.vy, speeds.omega);
     }
 
     FieldSpeeds asFieldRelative(Rotation2d robotAngle);
 
     RobotSpeeds asRobotRelative(Rotation2d robotAngle);
 
-    ChassisSpeeds toWpilib();
+    ChassisVelocities toWpilib();
 
     Speeds discretize(double dtSeconds);
 

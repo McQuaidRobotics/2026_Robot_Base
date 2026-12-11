@@ -1,28 +1,28 @@
 package sham;
 
-import static edu.wpi.first.units.Units.KilogramSquareMeters;
-import static edu.wpi.first.units.Units.Kilograms;
-import static edu.wpi.first.units.Units.Meters;
-import static edu.wpi.first.units.Units.MetersPerSecond;
-import static edu.wpi.first.units.Units.MetersPerSecondPerSecond;
-import static edu.wpi.first.units.Units.NewtonMeters;
-import static edu.wpi.first.units.Units.Newtons;
-import static edu.wpi.first.units.Units.RadiansPerSecond;
-import static edu.wpi.first.units.Units.RadiansPerSecondPerSecond;
+import static org.wpilib.units.Units.KilogramSquareMeters;
+import static org.wpilib.units.Units.Kilograms;
+import static org.wpilib.units.Units.Meters;
+import static org.wpilib.units.Units.MetersPerSecond;
+import static org.wpilib.units.Units.MetersPerSecondPerSecond;
+import static org.wpilib.units.Units.NewtonMeters;
+import static org.wpilib.units.Units.Newtons;
+import static org.wpilib.units.Units.RadiansPerSecond;
+import static org.wpilib.units.Units.RadiansPerSecondPerSecond;
 import static wpilibExt.MeasureMath.div;
 import static wpilibExt.MeasureMath.times;
 
-import edu.wpi.first.math.geometry.Rotation2d;
-import edu.wpi.first.math.kinematics.ChassisSpeeds;
-import edu.wpi.first.math.kinematics.SwerveDriveKinematics;
-import edu.wpi.first.math.kinematics.SwerveModuleState;
-import edu.wpi.first.units.measure.AngularAcceleration;
-import edu.wpi.first.units.measure.Distance;
-import edu.wpi.first.units.measure.Force;
-import edu.wpi.first.units.measure.LinearAcceleration;
-import edu.wpi.first.units.measure.Mass;
-import edu.wpi.first.units.measure.MomentOfInertia;
-import edu.wpi.first.units.measure.Torque;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.math.kinematics.SwerveDriveKinematics;
+import org.wpilib.math.kinematics.SwerveModuleState;
+import org.wpilib.units.measure.AngularAcceleration;
+import org.wpilib.units.measure.Distance;
+import org.wpilib.units.measure.Force;
+import org.wpilib.units.measure.LinearAcceleration;
+import org.wpilib.units.measure.Mass;
+import org.wpilib.units.measure.MomentOfInertia;
+import org.wpilib.units.measure.Torque;
 import java.util.Arrays;
 import org.dyn4j.geometry.Vector2;
 import sham.ShamArena.ShamEnvTiming;
@@ -110,7 +110,7 @@ public class ShamSwerve extends ShamDriveTrain {
 
     private void simulateModuleFriction() {
         final Rotation2d chassisRotation = getChassisWorldPose().getRotation();
-        final ChassisSpeeds chassisSpeeds = this.getChassisWorldSpeeds();
+        final ChassisVelocities chassisSpeeds = this.getChassisWorldSpeeds();
 
         // sum up all the acceleration due to friction from each module
         LinearAcceleration xFrictionAccel = MetersPerSecondPerSecond.zero();
@@ -133,28 +133,28 @@ public class ShamSwerve extends ShamDriveTrain {
         }
 
         // figure out how much speed the friction should try and change
-        final ChassisSpeeds wheelSpeeds =
-                ChassisSpeeds.fromRobotRelativeSpeeds(
-                        kinematics.toChassisSpeeds(
+        final ChassisVelocities wheelSpeeds =
+                ChassisVelocities.fromRobotRelativeSpeeds(
+                        kinematics.toChassisVelocities(
                                 Arrays.stream(moduleSimulations)
                                         .map(ShamSwerveModule::state)
                                         .toArray(SwerveModuleState[]::new)),
                         chassisRotation);
-        final ChassisSpeeds unwantedSpeeds = wheelSpeeds.minus(chassisSpeeds);
+        final ChassisVelocities unwantedSpeeds = wheelSpeeds.minus(chassisSpeeds);
 
-        logger.log("Friction/wheelSpeeds", wheelSpeeds, ChassisSpeeds.struct);
-        logger.log("Friction/unwantedSpeeds", unwantedSpeeds, ChassisSpeeds.struct);
+        logger.log("Friction/wheelSpeeds", wheelSpeeds, ChassisVelocities.struct);
+        logger.log("Friction/unwantedSpeeds", unwantedSpeeds, ChassisVelocities.struct);
 
         // clamp the friction acceleration to prevent the robot from
         // accelerating in the opposite direction
         final LinearAcceleration xAccelNeededToStop =
-                MeasureMath.negate(MetersPerSecond.of(unwantedSpeeds.vxMetersPerSecond))
+                MeasureMath.negate(MetersPerSecond.of(unwantedSpeeds.vx))
                         .div(timing.dt());
         final LinearAcceleration yAccelNeededToStop =
-                MeasureMath.negate(MetersPerSecond.of(unwantedSpeeds.vyMetersPerSecond))
+                MeasureMath.negate(MetersPerSecond.of(unwantedSpeeds.vy))
                         .div(timing.dt());
         final AngularAcceleration angularAccelNeededToStop =
-                MeasureMath.negate(RadiansPerSecond.of(unwantedSpeeds.omegaRadiansPerSecond))
+                MeasureMath.negate(RadiansPerSecond.of(unwantedSpeeds.omega))
                         .div(timing.dt());
         logger.log("Friction/xFrictionAccelPreClamp", xFrictionAccel);
         logger.log("Friction/yFrictionAccelPreClamp", yFrictionAccel);

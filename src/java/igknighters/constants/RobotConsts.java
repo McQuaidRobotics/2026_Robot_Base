@@ -16,8 +16,18 @@ public abstract class RobotConsts {
 
     public abstract kLimelightVisionConsts limelightVision();
 
+    public abstract kLEDConsts LED();
+
     public interface SWERVE_CONSTS {
         CommonSwerveConsts getCommonSwerveConsts();
+    }
+
+    public record BufferViewConfig(String name, int start, int end, boolean reversed) {}
+
+    public interface kLEDConsts {
+        int length();
+
+        BufferViewConfig[] bufferViewConstants();
     }
 
     /**

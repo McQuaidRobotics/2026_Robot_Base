@@ -18,6 +18,7 @@ import edu.wpi.first.wpilibj.util.Color;
 import igknighters.Robot;
 import igknighters.util.log.Log;
 import java.nio.ByteBuffer;
+import java.util.function.BooleanSupplier;
 
 public class LedUtil {
     public static final class ColorStruct implements Struct<Color> {
@@ -54,6 +55,23 @@ public class LedUtil {
         }
 
         public static final ColorStruct INSTANCE = new ColorStruct();
+    }
+
+    // you can make custon LED Patterns.
+    // In order to do this, your method must return a function that takes (LED reader reader,
+    // LEDWriter writer) and returns nothing. This function should run the function "applyTo" on an
+    // LEDPattern.
+    // If you want to know why, look at the LEDPattern code and read up on functional interfaces
+    // the function below is an example
+    public static LEDPattern custom(
+            BooleanSupplier supplier, LEDPattern option1, LEDPattern option2) {
+        return (LEDReader reader, LEDWriter writer) -> {
+            if (supplier.getAsBoolean()) {
+                option1.applyTo(reader, writer);
+            } else {
+                option2.applyTo(reader, writer);
+            }
+        };
     }
 
     public static LEDPattern makeRainbow(int saturation, int value) {

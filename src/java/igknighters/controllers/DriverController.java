@@ -11,6 +11,7 @@ import igknighters.commands.SwerveCommands;
 import igknighters.commands.Wayfinder;
 import igknighters.subsystems.Subsystems;
 import igknighters.subsystems.led.LedUtil;
+import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 
@@ -89,6 +90,7 @@ public class DriverController {
         DPR = controller.povRight();
         DPD = controller.povDown();
         DPL = controller.povLeft();
+
         DPU = controller.povUp();
     }
 
@@ -104,7 +106,13 @@ public class DriverController {
             this.X.whileTrue(Wayfinder.driveToTarget(swerve, new Pose2d(3, 1, new Rotation2d(0))));
         }
         if (debugType == DebugType.LED) {
-            this.X.whileFalse(LEDCommands.run(subsystems.led, LedUtil.makeRainbow(255, 255)));
+            System.out.println("6");
+            LEDCommands.applyLedPatternToViewCommand(
+                    subsystems.led,
+                    LedUtil.custom(
+                            this.Y, LedUtil.makeRainbow(125, 255), LedUtil.makeRainbow(255, 255)),
+                    "67");
+
         } else {
             throw new IllegalArgumentException("UNKNOWN DEBUG TYPE: " + debugType);
         }
@@ -143,6 +151,10 @@ public class DriverController {
             }
             return val;
         };
+    }
+
+    public BooleanSupplier y() {
+        return () -> controller.y().getAsBoolean();
     }
 
     /**

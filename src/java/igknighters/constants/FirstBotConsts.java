@@ -29,8 +29,26 @@ public class FirstBotConsts extends RobotConsts {
     }
 
     @Override
+    public kLEDConsts LED() {
+        return new FirstBotLEDConsts() {};
+    }
+
+    @Override
     public kLimelightVisionConsts limelightVision() {
         return new FirstBotLimelightVisionConsts();
+    }
+
+    public static class FirstBotLEDConsts implements kLEDConsts {
+        @Override
+        public int length() {
+            return 90;
+        }
+
+        @Override
+        public BufferViewConfig[] bufferViewConstants() {
+            BufferViewConfig[] array = {new BufferViewConfig("67", 0, length() - 1, false)};
+            return array;
+        }
     }
 
     public static class FirstBotLimelightVisionConsts implements kLimelightVisionConsts {

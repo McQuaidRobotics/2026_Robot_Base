@@ -11,16 +11,12 @@ public class PWMDriver implements Logged {
     private final AddressableLED led;
     private AddressableLEDBuffer previousBuffer;
     public final int length;
-    public final int numberOfStrips;
-    public final int endOfStrip1;
 
     // private final AddressableLEDBuffer buffer;
 
-    public PWMDriver(int port, int length, int numberOfStrips, int endOfStrip1) {
+    public PWMDriver(int port, int length) {
         led = new AddressableLED(port);
         this.length = length;
-        this.numberOfStrips = numberOfStrips;
-        this.endOfStrip1 = endOfStrip1;
         led.setLength(length);
         led.start();
         previousBuffer = new AddressableLEDBuffer(length);
@@ -37,17 +33,9 @@ public class PWMDriver implements Logged {
         // THIS FIXED IT HOWEVER I AM NOT SURE HOW RESOURSE INTENSIVE IT IS
         // TO APPLY BUFFER EACH CYCLE
         // IF CRAZY LOOP OVER-RUNS CHECK THIS
-        boolean newBuffer = false;
-        if (appliedBuffer == previousBuffer) {
-            newBuffer = false;
-            led.setData(appliedBuffer);
-        } else {
-            newBuffer = true;
-            previousBuffer = appliedBuffer;
-            led.setData(appliedBuffer);
-        }
+        led.setData(appliedBuffer);
         if (!Robot.consts.disableAllLogs()) {
-            Log.log("ROBOT/Subsystems/LED/New Buffer Applied", newBuffer);
+            Log.log("ROBOT/Subsystems/LED/New Buffer Applied", appliedBuffer == previousBuffer);
         }
     }
 

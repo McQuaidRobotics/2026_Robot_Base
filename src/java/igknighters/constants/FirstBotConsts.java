@@ -46,7 +46,11 @@ public class FirstBotConsts extends RobotConsts {
 
         @Override
         public BufferViewConfig[] bufferViewConstants() {
-            BufferViewConfig[] array = {new BufferViewConfig("67", 0, length() - 1, false)};
+            BufferViewConfig[] array = {
+                new BufferViewConfig("First", 0, 35, false),
+                new BufferViewConfig("Second", 36, 62, false),
+                new BufferViewConfig("Third", 63, 89, disableAllLogs)
+            };
             return array;
         }
     }

@@ -5,6 +5,7 @@ import edu.wpi.first.wpilibj.AddressableLEDBufferView;
 import edu.wpi.first.wpilibj.LEDPattern;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
 import igknighters.Robot;
+import igknighters.constants.LEDSuppliers;
 import igknighters.constants.RobotConsts.BufferViewConfig;
 import igknighters.subsystems.led.driver.PWMDriver;
 import igknighters.util.log.Log;
@@ -27,6 +28,7 @@ public class Led extends SubsystemBase {
         buffer = new AddressableLEDBuffer(pwm1.length);
         pwm1.applyBuffer(buffer);
         configureBufferViews();
+        startingPatterns();
     }
 
     // Creates an AddressableLEDBufferView, and attaches it to a name and pattern to make it easier
@@ -62,7 +64,15 @@ public class Led extends SubsystemBase {
     }
 
     // just a function where you can put your starting patterns
-    private void defaultPatterns() {}
+    private void startingPatterns() {
+        applyPatternToView(
+                LedUtil.custom(
+                        LEDSuppliers.INSTANCE.Y(),
+                        LedUtil.makeRainbow(125, 255),
+                        LedUtil.makeRainbow(255, 255)),
+                "First");
+        
+    }
 
     // unused
     public void animate(AddressableLEDBuffer buffer) {

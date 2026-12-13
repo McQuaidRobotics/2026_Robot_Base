@@ -6,12 +6,10 @@ import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.GenericHID.RumbleType;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import edu.wpi.first.wpilibj2.command.button.Trigger;
-import igknighters.commands.LEDCommands;
 import igknighters.commands.SwerveCommands;
 import igknighters.commands.Wayfinder;
+import igknighters.constants.LEDSuppliers;
 import igknighters.subsystems.Subsystems;
-import igknighters.subsystems.led.LedUtil;
-import java.util.function.BooleanSupplier;
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
 
@@ -90,8 +88,24 @@ public class DriverController {
         DPR = controller.povRight();
         DPD = controller.povDown();
         DPL = controller.povLeft();
-
         DPU = controller.povUp();
+
+        LEDSuppliers.INSTANCE.setA(A);
+        LEDSuppliers.INSTANCE.setB(B);
+        LEDSuppliers.INSTANCE.setX(X);
+        LEDSuppliers.INSTANCE.setY(Y);
+        LEDSuppliers.INSTANCE.setBack(Back);
+        LEDSuppliers.INSTANCE.setStart(Start);
+        LEDSuppliers.INSTANCE.setLB(LB);
+        LEDSuppliers.INSTANCE.setRB(RB);
+        LEDSuppliers.INSTANCE.setLS(LS);
+        LEDSuppliers.INSTANCE.setRS(RS);
+        LEDSuppliers.INSTANCE.setLT(LT);
+        LEDSuppliers.INSTANCE.setRT(RT);
+        LEDSuppliers.INSTANCE.setDPR(DPR);
+        LEDSuppliers.INSTANCE.setDPD(DPD);
+        LEDSuppliers.INSTANCE.setDPU(DPU);
+        LEDSuppliers.INSTANCE.setDPL(DPL);
     }
 
     public static enum DebugType {
@@ -104,14 +118,8 @@ public class DriverController {
 
         if (debugType == DebugType.SWERVE) {
             this.X.whileTrue(Wayfinder.driveToTarget(swerve, new Pose2d(3, 1, new Rotation2d(0))));
-        }
-        if (debugType == DebugType.LED) {
+        } else if (debugType == DebugType.LED) {
             System.out.println("6");
-            LEDCommands.applyLedPatternToViewCommand(
-                    subsystems.led,
-                    LedUtil.custom(
-                            this.Y, LedUtil.makeRainbow(125, 255), LedUtil.makeRainbow(255, 255)),
-                    "67");
 
         } else {
             throw new IllegalArgumentException("UNKNOWN DEBUG TYPE: " + debugType);
@@ -151,10 +159,6 @@ public class DriverController {
             }
             return val;
         };
-    }
-
-    public BooleanSupplier y() {
-        return () -> controller.y().getAsBoolean();
     }
 
     /**

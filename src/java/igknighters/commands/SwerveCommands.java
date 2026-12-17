@@ -5,18 +5,18 @@ import static org.wpilib.units.Units.RotationsPerSecond;
 
 import com.ctre.phoenix6.swerve.SwerveModule;
 import com.ctre.phoenix6.swerve.SwerveRequest;
-import org.wpilib.math.util.MathUtil;
-import org.wpilib.math.controller.PIDController;
-import org.wpilib.math.geometry.Pose2d;
-import org.wpilib.math.geometry.Rotation2d;
-import org.wpilib.math.kinematics.ChassisVelocities;
-import org.wpilib.command2.Command;
-import org.wpilib.command2.Commands;
 import igknighters.FieldVisualizer;
 import igknighters.Robot;
 import igknighters.subsystems.swerve.Swerve;
 import igknighters.util.log.Log;
 import java.util.function.BooleanSupplier;
+import org.wpilib.command2.Command;
+import org.wpilib.command2.Commands;
+import org.wpilib.math.controller.PIDController;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.math.kinematics.ChassisVelocities;
+import org.wpilib.math.util.MathUtil;
 
 public class SwerveCommands {
 
@@ -78,15 +78,9 @@ public class SwerveCommands {
         return () -> {
             ChassisVelocities currentSpeeds = swerve.getFieldRelativeSpeeds();
             boolean isAt =
-                    Math.abs(currentSpeeds.vx - targetSpeeds.vx)
-                                    <= tolerance.vx
-                            && Math.abs(
-                                            currentSpeeds.vy
-                                                    - targetSpeeds.vy)
-                                    <= tolerance.vy
-                            && Math.abs(
-                                            currentSpeeds.omega
-                                                    - targetSpeeds.omega)
+                    Math.abs(currentSpeeds.vx - targetSpeeds.vx) <= tolerance.vx
+                            && Math.abs(currentSpeeds.vy - targetSpeeds.vy) <= tolerance.vy
+                            && Math.abs(currentSpeeds.omega - targetSpeeds.omega)
                                     <= tolerance.omega;
             return isAt;
         };

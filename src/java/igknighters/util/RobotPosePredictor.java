@@ -3,17 +3,17 @@ package igknighters.util;
 import choreo.auto.AutoTrajectory;
 import choreo.trajectory.SwerveSample;
 import choreo.trajectory.Trajectory;
+import igknighters.Robot;
+import igknighters.subsystems.swerve.Swerve;
+import igknighters.util.Merging.PoseMerger;
+import igknighters.util.Merging.SpeedsMerger;
+import java.util.Optional;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Pose3d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.math.geometry.Translation2d;
 import org.wpilib.math.kinematics.ChassisVelocities;
 import org.wpilib.system.Timer;
-import igknighters.Robot;
-import igknighters.subsystems.swerve.Swerve;
-import igknighters.util.Merging.PoseMerger;
-import igknighters.util.Merging.SpeedsMerger;
-import java.util.Optional;
 
 /**
  * Estimates the robot's pose on the next loop iteration using an alpha-beta filter applied to a
@@ -156,12 +156,9 @@ public class RobotPosePredictor {
         ChassisVelocities predictedVelo = new ChassisVelocities();
         int latestIdx = indexOfMax(timestampHistory);
         double predictedRotAcc = getCalculatedRotAcceleration();
-        predictedVelo.vx =
-                veloHistory[latestIdx].vx + accelerationsNow[0] * predTime;
-        predictedVelo.vy =
-                veloHistory[latestIdx].vy + accelerationsNow[1] * predTime;
-        predictedVelo.omega =
-                veloHistory[latestIdx].omega + predictedRotAcc * predTime;
+        predictedVelo.vx = veloHistory[latestIdx].vx + accelerationsNow[0] * predTime;
+        predictedVelo.vy = veloHistory[latestIdx].vy + accelerationsNow[1] * predTime;
+        predictedVelo.omega = veloHistory[latestIdx].omega + predictedRotAcc * predTime;
 
         return predictedVelo;
     }
@@ -176,10 +173,7 @@ public class RobotPosePredictor {
             prevIdx = latestIdx - 1;
         }
         double dt = timestampHistory[latestIdx] - timestampHistory[prevIdx];
-        predictedAcc.omega =
-                (veloHistory[latestIdx].omega
-                                - veloHistory[prevIdx].omega)
-                        / dt;
+        predictedAcc.omega = (veloHistory[latestIdx].omega - veloHistory[prevIdx].omega) / dt;
         return predictedAcc.omega;
     }
 

@@ -1,7 +1,5 @@
 package igknighters.constants;
 
-import org.wpilib.math.util.MathUtil;
-
 public class DrivingSharedState {
 
     private DrivingSharedState() {}

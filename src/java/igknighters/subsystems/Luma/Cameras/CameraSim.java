@@ -1,9 +1,9 @@
 package igknighters.subsystems.Luma.Cameras;
 
-import org.wpilib.math.geometry.Pose2d;
-import org.wpilib.math.geometry.Translation2d;
 import java.util.ArrayList;
 import java.util.List;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Translation2d;
 
 public class CameraSim extends Camera {
     private final String name;

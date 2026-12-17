@@ -1,10 +1,10 @@
 package igknighters.util;
 
+import igknighters.Robot;
+import igknighters.util.log.Log;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Rotation2d;
 import org.wpilib.system.Timer;
-import igknighters.Robot;
-import igknighters.util.log.Log;
 
 public class RobotPosePredError {
     Pose2d[] predictionHistory = new Pose2d[2];

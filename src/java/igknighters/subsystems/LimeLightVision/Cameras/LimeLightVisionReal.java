@@ -1,14 +1,14 @@
 package igknighters.subsystems.LimeLightVision.Cameras;
 
-import org.wpilib.math.geometry.Pose2d;
-import org.wpilib.math.geometry.Rotation2d;
-import org.wpilib.system.RobotController;
 import igknighters.Robot;
 import igknighters.subsystems.LimeLightVision.Helpers.LimelightHelpers;
 import igknighters.util.Merging.PoseAverager;
 import igknighters.util.log.Log;
 import java.util.ArrayList;
 import java.util.List;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
+import org.wpilib.system.RobotController;
 
 public class LimeLightVisionReal extends LimeLights {
 

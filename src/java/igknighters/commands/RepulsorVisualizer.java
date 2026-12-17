@@ -1,13 +1,13 @@
 package igknighters.commands;
 
+import igknighters.Robot;
+import igknighters.util.log.Log;
 import org.wpilib.smartdashboard.Mechanism2d;
 import org.wpilib.smartdashboard.MechanismLigament2d;
 import org.wpilib.smartdashboard.MechanismRoot2d;
 import org.wpilib.smartdashboard.SmartDashboard;
 import org.wpilib.util.Color;
 import org.wpilib.util.Color8Bit;
-import igknighters.Robot;
-import igknighters.util.log.Log;
 
 public class RepulsorVisualizer {
     private static final Mechanism2d repulsor = new Mechanism2d(1, 1);

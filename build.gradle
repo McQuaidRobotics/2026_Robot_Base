@@ -2,6 +2,8 @@ plugins {
     id "java"
     id "application"
     id "org.wpilib.GradleRIO" version "2027.0.0-alpha-8"
+    id "com.peterabeles.gversion" version "1.10"
+    id 'com.diffplug.spotless' version '8.9.0'
 }
 
 java {
@@ -151,7 +153,7 @@ spotless {
         targetExclude 'src/java/igknighters/BuildConstants.java'
         toggleOffOn()
         importOrder()
-        googleJavaFormat().aosp().reflowLongStrings()
+        googleJavaFormat('1.28.0').aosp().reflowLongStrings()
         removeUnusedImports()
         indentWithSpaces(4)
         trimTrailingWhitespace()

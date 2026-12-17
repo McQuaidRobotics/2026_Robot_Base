@@ -1,20 +1,15 @@
 package igknighters.controllers;
 
-import org.wpilib.math.geometry.Pose2d;
-import org.wpilib.math.geometry.Rotation2d;
-import org.wpilib.driverstation.MatchState;
-import org.wpilib.driverstation.RobotState;
-import org.wpilib.driverstation.Alliance;
-import org.wpilib.driverstation.MatchType;
-import org.wpilib.driverstation.DriverStationErrors;
-import org.wpilib.driverstation.GenericHID.RumbleType;
-import org.wpilib.command2.button.CommandXboxController;
-import org.wpilib.command2.button.Trigger;
 import igknighters.commands.SwerveCommands;
 import igknighters.commands.Wayfinder;
 import igknighters.subsystems.Subsystems;
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
+import org.wpilib.command2.button.CommandXboxController;
+import org.wpilib.command2.button.Trigger;
+import org.wpilib.driverstation.GenericHID.RumbleType;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
 
 public class DriverController {
 

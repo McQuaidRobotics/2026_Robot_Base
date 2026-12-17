@@ -1,10 +1,5 @@
 package igknighters.commands.teleop;
 
-import org.wpilib.math.util.MathUtil;
-import org.wpilib.math.geometry.Translation2d;
-import org.wpilib.util.struct.Struct;
-import org.wpilib.util.struct.StructSerializable;
-import org.wpilib.command2.Command;
 import igknighters.Robot;
 import igknighters.controllers.DriverController;
 import igknighters.subsystems.swerve.Swerve;
@@ -14,6 +9,10 @@ import igknighters.util.TunableValues.TunableDouble;
 import igknighters.util.log.Log;
 import java.util.function.DoubleSupplier;
 import monologue.ProceduralStructGenerator;
+import org.wpilib.command2.Command;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.util.struct.Struct;
+import org.wpilib.util.struct.StructSerializable;
 
 public class TeleopSwerveBaseCmd extends Command {
     protected final Swerve swerve;

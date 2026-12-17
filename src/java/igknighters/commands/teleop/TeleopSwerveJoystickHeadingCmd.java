@@ -5,12 +5,12 @@ import static org.wpilib.units.Units.RotationsPerSecond;
 
 import com.ctre.phoenix6.swerve.SwerveModule;
 import com.ctre.phoenix6.swerve.SwerveRequest;
-import org.wpilib.math.controller.PIDController;
-import org.wpilib.math.geometry.Translation2d;
 import igknighters.Robot;
 import igknighters.controllers.DriverController;
 import igknighters.subsystems.swerve.Swerve;
 import igknighters.util.log.Log;
+import org.wpilib.math.controller.PIDController;
+import org.wpilib.math.geometry.Translation2d;
 
 public class TeleopSwerveJoystickHeadingCmd extends TeleopSwerveJoystickRepulsor {
 

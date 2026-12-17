@@ -1,18 +1,7 @@
-package igknighters.subsystems.drivetrain;
+package igknighters.subsystems.Drivetrain;
 
-import choreo.trajectory.SwerveSample;
-import com.ctre.phoenix6.swerve.SwerveDrivetrain.SwerveDriveState;
-import com.ctre.phoenix6.swerve.SwerveRequest;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
-import org.wpilib.command3.Command;
-import org.wpilib.command3.Mechanism;
-import org.wpilib.command3.sysid.SysIdRoutine;
-import org.wpilib.math.geometry.Pose2d;
-import org.wpilib.math.kinematics.SwerveDriveKinematics;
-import org.wpilib.math.linalg.Matrix;
-import org.wpilib.math.numbers.N1;
-import org.wpilib.math.numbers.N3;
 
 /**
  * What the rest of the code may ask of the drivetrain. Two versions:

@@ -1,13 +1,13 @@
 package igknighters;
 
+import igknighters.util.TunableValues;
+import igknighters.util.TunableValues.TunableBoolean;
+import java.util.List;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.networktables.DoubleArrayPublisher;
 import org.wpilib.networktables.NetworkTable;
 import org.wpilib.networktables.NetworkTableInstance;
 import org.wpilib.networktables.StringPublisher;
-import igknighters.util.TunableValues;
-import igknighters.util.TunableValues.TunableBoolean;
-import java.util.List;
 
 /**
  * FieldVisualizer provides methods to update specific objects on the field (Field2d) independently

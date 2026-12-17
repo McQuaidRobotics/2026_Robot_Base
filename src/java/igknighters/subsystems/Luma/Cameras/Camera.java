@@ -1,8 +1,8 @@
 package igknighters.subsystems.Luma.Cameras;
 
+import java.util.List;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Translation2d;
-import java.util.List;
 
 public abstract class Camera {
     public abstract void periodic();

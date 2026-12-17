@@ -29,6 +29,7 @@ pluginManagement {
             name = 'wpilibHome'
             url = wpilibHomeMaven
         }
+        gradlePluginPortal()
     }
 }
 

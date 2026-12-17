@@ -6,18 +6,18 @@ import static org.wpilib.units.Units.MetersPerSecond;
 import static org.wpilib.units.Units.Microsecond;
 import static org.wpilib.units.Units.Seconds;
 
-import org.wpilib.units.measure.Distance;
-import org.wpilib.units.measure.LinearVelocity;
-import org.wpilib.util.struct.Struct;
+import igknighters.Robot;
+import igknighters.util.log.Log;
+import java.nio.ByteBuffer;
 import org.wpilib.hardware.led.AddressableLEDBuffer;
 import org.wpilib.hardware.led.LEDPattern;
 import org.wpilib.hardware.led.LEDReader;
 import org.wpilib.hardware.led.LEDWriter;
 import org.wpilib.system.RobotController;
+import org.wpilib.units.measure.Distance;
+import org.wpilib.units.measure.LinearVelocity;
 import org.wpilib.util.Color;
-import igknighters.Robot;
-import igknighters.util.log.Log;
-import java.nio.ByteBuffer;
+import org.wpilib.util.struct.Struct;
 
 public class LedUtil {
     public static final class ColorStruct implements Struct<Color> {

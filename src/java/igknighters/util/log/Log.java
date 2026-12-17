@@ -3,6 +3,8 @@ package igknighters.util.log;
 import static org.wpilib.units.Units.RPM;
 
 import com.ctre.phoenix6.hardware.TalonFX;
+import igknighters.constants.Conv;
+import org.littletonrobotics.junction.Logger;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Pose3d;
 import org.wpilib.math.geometry.Rotation2d;
@@ -18,8 +20,6 @@ import org.wpilib.math.trajectory.Trajectory;
 import org.wpilib.units.measure.AngularVelocity;
 import org.wpilib.util.Color;
 import org.wpilib.util.Color8Bit;
-import igknighters.constants.Conv;
-import org.littletonrobotics.junction.Logger;
 
 public class Log {
 

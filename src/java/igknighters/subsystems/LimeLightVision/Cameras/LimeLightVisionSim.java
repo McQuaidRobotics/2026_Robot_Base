@@ -1,10 +1,10 @@
 package igknighters.subsystems.LimeLightVision.Cameras;
 
-import org.wpilib.math.geometry.Pose2d;
 import igknighters.subsystems.LimeLightVision.Helpers.VisionSimulator;
 import igknighters.util.Merging.PoseAverager;
 import java.util.ArrayList;
 import java.util.List;
+import org.wpilib.math.geometry.Pose2d;
 
 public class LimeLightVisionSim extends LimeLights {
     List<VisionSimulator> visionSimulators;

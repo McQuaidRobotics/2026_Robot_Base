@@ -1,11 +1,11 @@
 package igknighters.util.Merging;
 
-import org.wpilib.math.geometry.Pose2d;
-import org.wpilib.math.geometry.Rotation2d;
 import igknighters.Robot;
 import igknighters.util.log.Log;
 import java.util.ArrayList;
 import java.util.List;
+import org.wpilib.math.geometry.Pose2d;
+import org.wpilib.math.geometry.Rotation2d;
 
 public class PoseAverager {
     /** Averages a list of Pose2d objects (translation + rotation). */

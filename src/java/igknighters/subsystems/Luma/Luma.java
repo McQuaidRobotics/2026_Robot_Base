@@ -1,7 +1,5 @@
 package igknighters.subsystems.Luma;
 
-import org.wpilib.math.geometry.Translation2d;
-import org.wpilib.command2.SubsystemBase;
 import igknighters.Robot;
 import igknighters.subsystems.Luma.Cameras.Camera;
 import igknighters.subsystems.Luma.Cameras.CameraReal;
@@ -9,6 +7,8 @@ import igknighters.subsystems.Luma.Cameras.CameraSim;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import org.wpilib.command2.SubsystemBase;
+import org.wpilib.math.geometry.Translation2d;
 
 public class Luma extends SubsystemBase {
     private final List<Camera> cameras;

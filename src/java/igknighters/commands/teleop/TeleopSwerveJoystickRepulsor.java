@@ -1,10 +1,5 @@
 package igknighters.commands.teleop;
 
-import org.wpilib.math.util.MathUtil;
-import org.wpilib.math.geometry.Translation2d;
-import org.wpilib.util.struct.Struct;
-import org.wpilib.util.struct.StructSerializable;
-import org.wpilib.command2.Command;
 import igknighters.Robot;
 import igknighters.commands.Repulsor;
 import igknighters.commands.Repulsor.obstacle;
@@ -18,6 +13,10 @@ import igknighters.util.log.Log;
 import java.util.ArrayList;
 import java.util.function.DoubleSupplier;
 import monologue.ProceduralStructGenerator;
+import org.wpilib.command2.Command;
+import org.wpilib.math.geometry.Translation2d;
+import org.wpilib.util.struct.Struct;
+import org.wpilib.util.struct.StructSerializable;
 
 public class TeleopSwerveJoystickRepulsor extends Command {
     protected final Swerve swerve;

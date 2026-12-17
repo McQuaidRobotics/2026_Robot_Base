@@ -1,7 +1,5 @@
 package igknighters.subsystems.LimeLightVision;
 
-import org.wpilib.math.geometry.Pose2d;
-import org.wpilib.command2.SubsystemBase;
 import igknighters.Robot;
 import igknighters.constants.SubsystemConstants;
 import igknighters.subsystems.LimeLightVision.Cameras.LimeLightVisionReal;
@@ -9,6 +7,8 @@ import igknighters.subsystems.LimeLightVision.Cameras.LimeLightVisionSim;
 import igknighters.subsystems.LimeLightVision.Cameras.LimeLights;
 import igknighters.util.log.Log;
 import java.util.List;
+import org.wpilib.command2.SubsystemBase;
+import org.wpilib.math.geometry.Pose2d;
 
 public class LimeLightVision extends SubsystemBase {
     private LimeLights vision;

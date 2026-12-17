@@ -1,15 +1,15 @@
 package igknighters.util.plumbing;
 
+import java.util.HashMap;
+import java.util.Optional;
+import java.util.OptionalDouble;
+import java.util.OptionalInt;
 import org.wpilib.networktables.BooleanEntry;
 import org.wpilib.networktables.DoubleEntry;
 import org.wpilib.networktables.DoubleSubscriber;
 import org.wpilib.networktables.IntegerEntry;
 import org.wpilib.networktables.NetworkTableInstance;
 import org.wpilib.networktables.PubSubOption;
-import java.util.HashMap;
-import java.util.Optional;
-import java.util.OptionalDouble;
-import java.util.OptionalInt;
 
 /**
  * An api for creating NT tunable values. Bools, Ints and Doubles are supported.

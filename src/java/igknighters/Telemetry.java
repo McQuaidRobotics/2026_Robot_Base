@@ -2,6 +2,11 @@ package igknighters;
 
 import com.ctre.phoenix6.SignalLogger;
 import com.ctre.phoenix6.swerve.SwerveDrivetrain.SwerveDriveState;
+import igknighters.subsystems.Subsystems;
+import igknighters.util.AprilTagLayout;
+import java.io.IOException;
+import java.util.List;
+import java.util.Map;
 import org.wpilib.math.geometry.Pose2d;
 import org.wpilib.math.geometry.Pose3d;
 import org.wpilib.math.kinematics.ChassisVelocities;
@@ -19,11 +24,6 @@ import org.wpilib.smartdashboard.MechanismLigament2d;
 import org.wpilib.smartdashboard.SmartDashboard;
 import org.wpilib.util.Color;
 import org.wpilib.util.Color8Bit;
-import igknighters.subsystems.Subsystems;
-import igknighters.util.AprilTagLayout;
-import java.io.IOException;
-import java.util.List;
-import java.util.Map;
 
 public class Telemetry {
     private final double MaxSpeed;
@@ -224,8 +224,7 @@ public class Telemetry {
         for (int i = 0; i < 4; ++i) {
             m_moduleSpeeds[i].setAngle(state.ModuleStates[i].angle);
             m_moduleDirections[i].setAngle(state.ModuleStates[i].angle);
-            m_moduleSpeeds[i].setLength(
-                    state.ModuleStates[i].velocity / (2 * MaxSpeed));
+            m_moduleSpeeds[i].setLength(state.ModuleStates[i].velocity / (2 * MaxSpeed));
         }
     }
 

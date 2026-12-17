@@ -6,15 +6,13 @@ public class SpeedsMerger {
     public static ChassisVelocities simpleMerge(
             ChassisVelocities speeds1, ChassisVelocities speeds2, double weight1, double weight2) {
         return new ChassisVelocities(
-                (speeds1.vx * weight1 + speeds2.vx * weight2)
-                        / (weight1 + weight2),
-                (speeds1.vy * weight1 + speeds2.vy * weight2)
-                        / (weight1 + weight2),
-                (speeds1.omega * weight1 + speeds2.omega * weight2)
-                        / (weight1 + weight2));
+                (speeds1.vx * weight1 + speeds2.vx * weight2) / (weight1 + weight2),
+                (speeds1.vy * weight1 + speeds2.vy * weight2) / (weight1 + weight2),
+                (speeds1.omega * weight1 + speeds2.omega * weight2) / (weight1 + weight2));
     }
 
-    public static ChassisVelocities trustedMerge(ChassisVelocities speeds1, ChassisVelocities speeds2) {
+    public static ChassisVelocities trustedMerge(
+            ChassisVelocities speeds1, ChassisVelocities speeds2) {
         double vx1 = speeds1.vx;
         double vy1 = speeds1.vy;
         double omega1 = speeds1.omega;

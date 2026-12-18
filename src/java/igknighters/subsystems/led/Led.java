@@ -3,11 +3,10 @@ package igknighters.subsystems.led;
 import igknighters.Robot;
 import igknighters.subsystems.led.driver.PWMDriver;
 import igknighters.util.log.Log;
-import org.wpilib.command2.SubsystemBase;
+import org.wpilib.command3.Mechanism;
 import org.wpilib.hardware.led.AddressableLEDBuffer;
-import wpilibExt.Tracer;
 
-public class Led extends SubsystemBase {
+public class Led implements Mechanism {
 
     public final PWMDriver pwm1;
 
@@ -22,13 +21,10 @@ public class Led extends SubsystemBase {
         pwm1.applyBuffer(buffer);
     }
 
-    @Override
     public void periodic() {
         if (!Robot.consts.disableAllLogs()) {
             Log.log("ROBOT/Subsystems/LED/Periodic", true);
         }
-        Tracer.startTrace("LedPeriodic");
         pwm1.periodic();
-        Tracer.endTrace();
     }
 }

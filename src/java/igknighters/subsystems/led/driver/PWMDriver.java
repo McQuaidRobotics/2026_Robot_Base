@@ -2,11 +2,10 @@ package igknighters.subsystems.led.driver;
 
 import igknighters.Robot;
 import igknighters.util.log.Log;
-import monologue.Logged;
 import org.wpilib.hardware.led.AddressableLED;
 import org.wpilib.hardware.led.AddressableLEDBuffer;
 
-public class PWMDriver implements Logged {
+public class PWMDriver {
 
     private final AddressableLED led;
     private AddressableLEDBuffer previousBuffer;

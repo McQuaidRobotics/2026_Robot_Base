@@ -6,8 +6,7 @@ import igknighters.subsystems.led.LedUtil;
 import igknighters.util.log.Log;
 import java.util.ArrayList;
 import java.util.List;
-import org.wpilib.command2.Command;
-import org.wpilib.command2.Commands;
+import org.wpilib.command3.Command;
 import org.wpilib.hardware.led.AddressableLEDBuffer;
 import org.wpilib.hardware.led.AddressableLEDBufferView;
 import org.wpilib.hardware.led.LEDPattern;
@@ -53,22 +52,24 @@ public class LEDCommands {
             Log.log("ROBOT/Subsystems/LED/Run/Sections", sections.length);
         }
 
-        return Commands.startRun(
-                        () -> {
-                            // Init: Run once when the command starts
+        return Command.noRequirements(
+                        coroutine -> {
+                            // Init: Runs once when the command starts
                             eraser.applyTo(slate);
-                        },
-                        () -> {
-                            // Execute: Runs every 20ms. Extremely fast, zero allocations.
-                            for (PreparedSection ps : preparedSections) {
-                                ps.pattern().applyTo(ps.view());
-                            }
 
-                            led.animate(slate);
-                            LedUtil.logBuffer("fullPattern", led, slate);
-                        },
-                        led)
-                .withName("SplitLed(" + sections.length + ", " + names + ")");
+                            // Execute: Runs every scheduler cycle
+                            while (true) {
+                                for (PreparedSection ps : preparedSections) {
+                                    ps.pattern().applyTo(ps.view());
+                                }
+
+                                led.animate(slate);
+                                LedUtil.logBuffer("fullPattern", led, slate);
+
+                                coroutine.yield();
+                            }
+                        })
+                .named("SplitLed(" + sections.length + ", " + names + ")");
     }
 
     /** Overload for passing a List of sections. */
